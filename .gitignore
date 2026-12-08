@@ -33,3 +33,4 @@ graphify-out/
 venv/
 .gstack/
 __pycache__/
+.agents/skills/
