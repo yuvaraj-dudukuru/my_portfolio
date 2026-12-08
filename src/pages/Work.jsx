@@ -46,7 +46,7 @@ export default function Work() {
                 type="button"
                 onClick={() => setDomain(item)}
                 aria-pressed={isActive}
-                className={`nb-press h-10 cursor-pointer border-2 border-hard px-3.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] shadow-nb-sm ${
+                className={`nb-press-sm h-11 cursor-pointer border-2 border-hard px-3.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] shadow-nb-sm ${
                   isActive ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'
                 }`}
               >
@@ -63,7 +63,7 @@ export default function Work() {
             jumping straight from the page h1 to h3. */}
         <h2 className="sr-only">Projects</h2>
 
-        <div className="grid gap-6 pb-10">
+        <div className="mt-8 grid gap-6 pb-10">
           {filtered.length ? (
             filtered.map((item, i) => (
               <Reveal key={item.slug} delay={i * 60}>

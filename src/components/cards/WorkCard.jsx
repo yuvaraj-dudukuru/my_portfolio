@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../utils/cn.js';
 import StatusBadge from '../ui/StatusBadge.jsx';
@@ -11,39 +11,74 @@ const TONES = {
 };
 
 /**
- * Case-study card. Deliberately typographic rather than image-led: the projects
- * do not have production-quality screenshots yet, and a stretched thumbnail
- * would say less than the stack and the one-liner do.
- *
- * `tone` rotates the header block colour so a stack of cards has rhythm without
- * every card shouting the same colour.
+ * Case-study card designed for rapid engineering assessment:
+ * displays the live system layer topology, primary shipped result, stack, and
+ * direct source/demo shortcuts while keeping one primary card link.
  */
 export default function WorkCard({ item, tone = 'accent' }) {
   return (
     <article className="card-interactive group flex h-full flex-col">
       <div
         className={cn(
-          'flex items-center justify-between gap-4 border-b-2 border-hard px-4 py-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.14em] sm:px-6',
+          'flex flex-wrap items-center justify-between gap-3 border-b-2 border-hard px-4 py-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.14em] sm:px-6',
           TONES[tone] ?? TONES.accent,
         )}
       >
         <span>[ Work / {item.index} ]</span>
-        <span>{item.year}</span>
+        <span className="flex items-center gap-3">
+          <span className="opacity-75">{item.domains.join(' · ')}</span>
+          <span>{item.year}</span>
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-7">
         <div className="flex flex-wrap-reverse items-start justify-between gap-x-4 gap-y-2">
-          <h3 className="text-display-sm font-extrabold uppercase tracking-tight text-ink">
-            <Link to={`/work/${item.slug}`} className="stretched">
-              {item.title}
-            </Link>
-          </h3>
+          <div>
+            <h3 className="text-display-sm font-extrabold uppercase tracking-tight text-ink">
+              <Link to={`/work/${item.slug}`} className="stretched">
+                {item.title}
+              </Link>
+            </h3>
+            <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-faint">
+              {item.role}
+            </p>
+          </div>
           <StatusBadge tone={item.status === 'Live' ? 'positive' : 'muted'}>
             {item.status}
           </StatusBadge>
         </div>
 
-        <p className="prose-body mt-3 flex-1">{item.oneLiner}</p>
+        <p className="prose-body mt-4">{item.oneLiner}</p>
+
+        {/* System pipeline preview — visual architecture chunking so recruiters
+            grasp system topology in under two seconds. */}
+        {item.architecture?.length ? (
+          <div className="blueprint-surface mt-5 border-2 border-hard p-3.5">
+            <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.14em] text-faint">
+              System pipeline
+            </p>
+            <ol className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {item.architecture.map((node, index) => (
+                <li key={node.layer} className="flex items-center gap-1.5">
+                  <span className="border-2 border-hard bg-surface px-2 py-1 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-ink">
+                    {node.layer}
+                  </span>
+                  {index < item.architecture.length - 1 ? (
+                    <span aria-hidden="true" className="font-mono text-xs font-bold text-accent-text">
+                      →
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+
+        {item.results?.[0] ? (
+          <p className="mt-4 border-l-4 border-accent pl-3 text-sm leading-relaxed text-ink">
+            {item.results[0]}
+          </p>
+        ) : null}
 
         <ul className="mt-5 flex flex-wrap gap-2">
           {item.stack.slice(0, 5).map((tech) => (
@@ -58,15 +93,43 @@ export default function WorkCard({ item, tone = 'accent' }) {
           ) : null}
         </ul>
 
-        <span
-          className="mt-7 inline-flex items-center gap-2 self-start border-b-2 border-accent pb-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink"
-          aria-hidden="true"
-        >
-          Case study
-          <ArrowRight
-            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
-          />
-        </span>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t-2 border-hard pt-5">
+          <span
+            className="inline-flex items-center gap-2 border-b-2 border-accent pb-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink"
+            aria-hidden="true"
+          >
+            Read case study
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+          </span>
+
+          {item.links?.live || item.links?.github ? (
+            <div className="relative z-10 flex items-center gap-2">
+              {item.links.live ? (
+                <a
+                  href={item.links.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nb-press-sm inline-flex h-10 cursor-pointer items-center gap-1.5 border-2 border-hard bg-accent px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-accent-ink shadow-nb-sm"
+                >
+                  Live
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : null}
+              {item.links.github ? (
+                <a
+                  href={item.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${item.title} source on GitHub`}
+                  className="nb-press-sm inline-flex h-10 cursor-pointer items-center gap-1.5 border-2 border-hard bg-surface px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-ink shadow-nb-sm"
+                >
+                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Source</span>
+                </a>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </article>
   );

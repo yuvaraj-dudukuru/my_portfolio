@@ -57,8 +57,8 @@ export default {
       fontSize: {
         // Loud, tight display scale. Line-heights tuned per step, not global.
         'display-xl': [
-          'clamp(2.75rem, 1.7rem + 4.4vw, 5rem)',
-          { lineHeight: '0.94', letterSpacing: '-0.035em' },
+          'clamp(2.15rem, 1.35rem + 4.4vw, 5rem)',
+          { lineHeight: '0.96', letterSpacing: '-0.035em' },
         ],
         'display-lg': [
           'clamp(2.25rem, 1.6rem + 2.9vw, 3.5rem)',

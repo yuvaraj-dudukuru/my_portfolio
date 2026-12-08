@@ -9,11 +9,39 @@ import ThemeToggle from './ThemeToggle.jsx';
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
+const DETAIL_PREFIXES = ['/work/', '/learn/', '/labs/', '/writing/'];
+
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
   const { pathname } = useLocation();
   const panelRef = useRef(null);
   const triggerRef = useRef(null);
+  const showReadingBar = DETAIL_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  // Track scroll elevation and detail-route reading progress (Figure/Ground + Zeigarnik).
+  useEffect(() => {
+    const updateScroll = () => {
+      const y = window.scrollY || 0;
+      setScrolled(y > 12);
+
+      if (!showReadingBar) {
+        setProgress(0);
+        return;
+      }
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(100, Math.max(0, Math.round((y / docHeight) * 100))) : 0);
+    };
+
+    updateScroll();
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', updateScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScroll);
+      window.removeEventListener('resize', updateScroll);
+    };
+  }, [showReadingBar, pathname]);
 
   // Close the sheet on navigation.
   useEffect(() => setOpen(false), [pathname]);
@@ -68,7 +96,11 @@ export default function Header() {
     ].join(' ');
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-hard bg-bg">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b-2 border-hard bg-bg transition-shadow duration-150 ${
+        scrolled && !open ? 'shadow-nb-sm' : ''
+      }`}
+    >
       <nav className="shell flex h-16 items-center justify-between gap-4" aria-label="Primary">
         {/* Home is not in the nav list, so the wordmark carries its own active
             state — otherwise no item is marked on "/" and the header stops
@@ -168,6 +200,18 @@ export default function Header() {
               />
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {showReadingBar && progress > 0 ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-[-2px] h-[3px] bg-transparent"
+        >
+          <div
+            className="h-full bg-accent transition-[width] duration-75"
+            style={{ width: `${progress}%` }}
+          />
         </div>
       ) : null}
     </header>

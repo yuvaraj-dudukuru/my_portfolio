@@ -61,11 +61,11 @@ export default function ContactCta() {
 
       <Reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2">
         <EmailLink
-          className="link-underline rounded font-mono text-xs text-muted transition-colors hover:text-ink"
+          className="link-underline font-mono text-xs text-muted transition-colors hover:text-ink"
           fallbackLabel="Email"
         />
         <WhatsAppLink
-          className="link-underline rounded font-mono text-xs text-muted transition-colors hover:text-ink"
+          className="link-underline font-mono text-xs text-muted transition-colors hover:text-ink"
           showNumber
         />
       </Reveal>

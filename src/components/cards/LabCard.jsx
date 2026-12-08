@@ -68,7 +68,7 @@ export default function LabCard({ item, tone = 'cyan' }) {
                 href={item.links.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="nb-press inline-flex h-9 items-center gap-1.5 border-2 border-hard bg-surface px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-ink shadow-nb-sm"
+                className="nb-press-sm inline-flex h-10 cursor-pointer items-center gap-1.5 border-2 border-hard bg-accent px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-accent-ink shadow-nb-sm"
               >
                 Demo
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function LabCard({ item, tone = 'cyan' }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${item.title} source on GitHub`}
-                className="nb-press inline-flex h-9 w-9 items-center justify-center border-2 border-hard bg-surface text-ink shadow-nb-sm"
+                className="nb-press-sm inline-flex h-10 w-10 cursor-pointer items-center justify-center border-2 border-hard bg-surface text-ink shadow-nb-sm"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
               </a>

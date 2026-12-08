@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github, Linkedin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { now } from '../../data/now.js';
 import { profile } from '../../data/profile.js';
@@ -12,16 +12,18 @@ const snapshot = now.sections
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden" aria-labelledby="hero-title">
+    <section className="relative overflow-hidden border-b-2 border-hard" aria-labelledby="hero-title">
       <div className="pointer-events-none absolute inset-0 grid-field" aria-hidden="true" />
 
-      <div className="shell relative grid gap-12 pb-16 pt-28 sm:pt-32 lg:grid-cols-[1.4fr_1fr] lg:items-start lg:gap-14 lg:pb-24 lg:pt-36">
-        <div className="animate-reveal-up">
-          <p className="label">
-            <span className="border-2 border-hard bg-surface px-2 py-1 text-ink">
+      <div className="shell relative grid gap-10 pb-14 pt-24 sm:pt-28 lg:grid-cols-[1.38fr_1fr] lg:items-start lg:gap-12 lg:pb-20 lg:pt-32">
+        <div className="min-w-0 animate-reveal-up">
+          <p className="label flex flex-wrap items-center gap-x-2.5 gap-y-2">
+            <span className="border-2 border-hard bg-surface px-2.5 py-1 text-ink">
               {profile.name}
             </span>
-            <span className="ml-2 inline-block py-1">/ {profile.location}</span>
+            <span>
+              / {profile.location} · {profile.timezone}
+            </span>
           </p>
 
           <h1
@@ -30,32 +32,53 @@ export default function Hero() {
           >
             AI &amp; Data Science
             <br />
-            <span className="mt-1 inline-block border-2 border-hard bg-accent px-3 text-accent-ink shadow-nb">
+            <span className="mt-1.5 inline-block border-2 border-hard bg-accent px-3.5 text-accent-ink shadow-nb">
               Engineer
             </span>
           </h1>
 
-          <p className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted sm:text-sm">
-            Builder <span className="text-accent-text">/</span> Educator{' '}
-            <span className="text-accent-text">/</span> Experimenter
+          <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted sm:text-sm sm:tracking-[0.18em]">
+            <span>Builder</span>
+            <span className="text-accent-text" aria-hidden="true">/</span>
+            <span>Educator</span>
+            <span className="text-accent-text" aria-hidden="true">/</span>
+            <span>Experimenter</span>
           </p>
 
-          <p className="prose-body mt-6 max-w-prose text-base sm:text-lg">
-            I build software, experiment with emerging technology, and teach what I learn —
-            across AI and data systems, product engineering and automation.
+          <p className="prose-body mt-5 max-w-prose text-base sm:text-lg">
+            I design reproducible AI systems, ship full-stack software end to end, and teach
+            project-based engineering cohorts — turning messy problems into working tools.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
             <Button to="/work" size="lg">
-              Explore work
+              Explore case studies
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
             <Button to="/learn" size="lg" variant="secondary">
-              Explore courses
+              Browse live courses
+            </Button>
+            <Button href={profile.resumeUrl} size="lg" variant="ghost">
+              Résumé (PDF)
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 
-          <ul className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t-2 border-hard pt-5">
+          {/* Anchoring proof bar: lead with verifiable track-record signals above the
+              fold instead of burying them near the footer. */}
+          <dl className="mt-10 grid grid-cols-1 divide-y-2 divide-hard border-2 border-hard bg-surface shadow-nb sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
+            {profile.signals.map((signal) => (
+              <div key={signal.label} className="p-4 sm:p-5">
+                <dt className="label">{signal.label}</dt>
+                <dd className="tabular mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                  {signal.value}
+                </dd>
+                <p className="mt-1 text-xs leading-snug text-faint">{signal.note}</p>
+              </div>
+            ))}
+          </dl>
+
+          <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             {profile.roles
               .filter((role) => role.current)
               .map((role) => (
@@ -72,32 +95,97 @@ export default function Hero() {
           </ul>
         </div>
 
-        {/* Status panel. Small, factual, and links to the page that owns it. */}
+        {/* Identity + live snapshot console. Each item links directly to its owning page
+            so curiosity converts straight into navigation. */}
         <aside
-          className="card animate-reveal-up shadow-nb lg:mt-2"
-          style={{ animationDelay: '120ms' }}
+          className="card min-w-0 animate-reveal-up shadow-nb lg:mt-2"
+          style={{ animationDelay: '90ms' }}
+          aria-label="Current status and links"
         >
-          <div className="flex items-center justify-between gap-4 border-b-2 border-hard bg-ink px-4 py-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-bg">
+          <div className="flex items-center justify-between gap-4 border-b-2 border-hard bg-ink px-4 py-2.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-bg">
             <span>[ Currently ]</span>
-            {/* Plain markup rather than <StatusBadge>: this bar inverts to a
-                solid light block, where the badge's green would not clear
-                contrast. The square is decorative; the word carries it. */}
             <span className="inline-flex items-center gap-2">
               <span className="h-2 w-2 animate-blink bg-bg" aria-hidden="true" />
               Active
             </span>
           </div>
 
-          <dl className="flex flex-col divide-y-2 divide-line">
-            {snapshot.map(({ label, item }) => (
-              <div key={label} className="px-4 py-4">
-                <dt className="label">{label}</dt>
-                <dd className="mt-1.5 text-sm font-bold leading-snug text-ink">{item.title}</dd>
+          <div className="flex items-center justify-between gap-4 border-b-2 border-hard bg-bg-subtle px-4 py-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <img
+                src="/images/profile.jpg"
+                alt={`${profile.name}, portrait`}
+                width="512"
+                height="512"
+                decoding="async"
+                className="h-12 w-12 shrink-0 border-2 border-hard object-cover"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold uppercase tracking-tight text-ink">
+                  {profile.name}
+                </p>
+                <p className="truncate font-mono text-[0.6875rem] text-muted">
+                  Co-Founder · Lumora Space
+                </p>
               </div>
-            ))}
-          </dl>
+            </div>
 
-          <div className="border-t-2 border-hard p-4">
+            <div className="flex shrink-0 items-center gap-2">
+              <a
+                href={profile.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                className="nb-press-sm inline-flex h-11 w-11 cursor-pointer items-center justify-center border-2 border-hard bg-surface text-ink shadow-nb-sm"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={profile.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                className="nb-press-sm inline-flex h-11 w-11 cursor-pointer items-center justify-center border-2 border-hard bg-surface text-ink shadow-nb-sm"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <ul className="flex flex-col divide-y-2 divide-line">
+            {snapshot.map(({ label, item }) => (
+              <li key={label}>
+                {item.href ? (
+                  <Link
+                    to={item.href}
+                    className="group flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-surface-hover"
+                  >
+                    <div className="min-w-0">
+                      <span className="label block text-accent-text">[ {label} ]</span>
+                      <span className="mt-1 block truncate text-sm font-bold leading-snug text-ink">
+                        {item.title}
+                      </span>
+                      <span className="mt-1 line-clamp-1 block text-xs text-muted">
+                        {item.detail}
+                      </span>
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-faint transition-transform duration-150 group-hover:translate-x-1 group-hover:text-ink"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ) : (
+                  <div className="px-4 py-4">
+                    <span className="label block">[ {label} ]</span>
+                    <p className="mt-1 text-sm font-bold leading-snug text-ink">{item.title}</p>
+                    <p className="mt-1 line-clamp-1 text-xs text-muted">{item.detail}</p>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-hard bg-bg-subtle px-4 py-3.5">
             <Link
               to="/now"
               className="group inline-flex items-center gap-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-ink"
@@ -107,6 +195,12 @@ export default function Hero() {
                 className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
                 aria-hidden="true"
               />
+            </Link>
+            <Link
+              to="/contact"
+              className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink"
+            >
+              Get in touch →
             </Link>
           </div>
         </aside>

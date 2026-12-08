@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/ui/Breadcrumbs.jsx';
+import Button from '../components/ui/Button.jsx';
 import MetaList from '../components/ui/MetaList.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
@@ -56,28 +57,24 @@ export default function LabDetail() {
         <p className="prose-body mt-5 max-w-prose text-base sm:text-lg">{item.summary}</p>
 
         {item.links.demo || item.links.source ? (
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             {item.links.demo ? (
-              <a
-                href={item.links.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded border border-accent bg-accent px-5 text-sm font-medium text-accent-ink transition-colors hover:bg-accent/90"
-              >
+              <Button href={item.links.demo} target="_blank" rel="noopener noreferrer" size="md">
                 Open demo
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Button>
             ) : null}
             {item.links.source ? (
-              <a
+              <Button
                 href={item.links.source}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded border-2 border-hard px-5 text-sm text-ink transition-colors hover:bg-surface-hover"
+                variant="secondary"
+                size="md"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
-                Source
-              </a>
+                Source repository
+              </Button>
             ) : null}
           </div>
         ) : null}

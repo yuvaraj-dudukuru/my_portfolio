@@ -1,8 +1,7 @@
-import { Loader2, Send } from 'lucide-react';
+import { Check, Loader2, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { courses, mentoring } from '../data/courses.js';
-import { profile } from '../data/profile.js';
 import { useToast } from '../context/ToastContext.jsx';
 import Button from './ui/Button.jsx';
 import WhatsAppLink from './ui/WhatsAppLink.jsx';
@@ -17,6 +16,37 @@ const SUBJECT_OPTIONS = [
   'Something else',
 ];
 
+const SHORT_LABELS = {
+  'Engineering work or collaboration': 'Engineering / Collaboration',
+  'Python Training Inquiry': 'Python Mastery',
+  'AI & ML Training Inquiry': 'AI & Data Science',
+  'Web Development Training Inquiry': 'Web Development',
+  'LLM Engineering — notify me': 'LLM Engineering (Notify)',
+  '1:1 Mentoring Session': '1:1 Mentoring',
+  Internship: 'Internship',
+  'Something else': 'Something else',
+};
+
+const TOPIC_GUIDANCE = {
+  'Engineering work or collaboration': {
+    placeholder: 'What are you building, what timeline are you working with, and is there an existing repo or spec?',
+    hint: 'Share scope, goals, and timeline so I can give a concrete reply.',
+  },
+  '1:1 Mentoring Session': {
+    placeholder: 'Link the codebase, concept, or project milestone you want help with.',
+    hint: 'Include your current skill level and preferred time slots (IST).',
+  },
+  Internship: {
+    placeholder: 'Tell me about the team, engineering problems you work on, and the duration.',
+    hint: 'Links to the role or product are helpful.',
+  },
+};
+
+const DEFAULT_GUIDANCE = {
+  placeholder: 'What are you building, or what would you like to learn?',
+  hint: 'Context helps. Your background, goals, or preferred cohort timing.',
+};
+
 const EMPTY = { name: '', email: '', subject: '', message: '' };
 
 const inputClass = (hasError) =>
@@ -26,7 +56,7 @@ const inputClass = (hasError) =>
     hasError ? 'border-critical' : 'border-hard hover:bg-surface',
   ].join(' ');
 
-function Field({ id, label, error, hint, as = 'input', options, ...rest }) {
+function Field({ id, label, rightMeta, error, hint, as = 'input', ...rest }) {
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
     .filter(Boolean)
     .join(' ');
@@ -42,21 +72,15 @@ function Field({ id, label, error, hint, as = 'input', options, ...rest }) {
 
   return (
     <div>
-      <label htmlFor={id} className="label">
-        {label}
-      </label>
+      <div className="flex items-baseline justify-between gap-4">
+        <label htmlFor={id} className="label">
+          {label}
+        </label>
+        {rightMeta}
+      </div>
 
       {as === 'textarea' ? (
         <textarea {...shared} rows={6} className={`${shared.className} min-h-[9rem] resize-y`} />
-      ) : as === 'select' ? (
-        <select {...shared}>
-          <option value="">Choose a topic</option>
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
       ) : (
         <input {...shared} />
       )}
@@ -67,7 +91,7 @@ function Field({ id, label, error, hint, as = 'input', options, ...rest }) {
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="mt-2 text-xs text-critical">
+        <p id={`${id}-error`} className="mt-2 text-xs font-medium text-critical">
           {error}
         </p>
       ) : null}
@@ -123,8 +147,9 @@ export default function ContactForm() {
 
     const found = validate();
     if (Object.keys(found).length) {
-      const firstField = ['name', 'email', 'subject', 'message'].find((key) => found[key]);
-      formRef.current?.querySelector(`#${firstField}`)?.focus();
+      const firstField = ['subject', 'name', 'email', 'message'].find((key) => found[key]);
+      const selector = firstField === 'subject' ? '#subject button' : `#${firstField}`;
+      formRef.current?.querySelector(selector)?.focus();
       return;
     }
 
@@ -178,32 +203,116 @@ export default function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div className="card p-7 sm:p-8" role="status">
-        <p className="label text-accent-text">Sent</p>
-        <p className="mt-4 text-display-sm font-extrabold uppercase tracking-tight text-ink">Thanks — it arrived.</p>
-        <p className="prose-body mt-3">
-          I read everything that comes in and usually reply within a day or two. If it is urgent,{' '}
-          <WhatsAppLink className="link-underline text-ink" />{' '}
-          is faster.
+      <div className="card p-7 shadow-nb sm:p-8" role="status">
+        <p className="label text-positive">[ Delivered ]</p>
+        <p className="mt-4 text-display-sm font-extrabold uppercase tracking-tight text-ink">
+          Thanks — your message arrived.
         </p>
+        <p className="prose-body mt-3">
+          No automated drip or ticket queue — it went straight to my inbox.
+        </p>
+
+        <ol className="mt-6 grid gap-3 border-t-2 border-hard pt-5 sm:grid-cols-3">
+          <li className="border-2 border-hard bg-bg-subtle p-3.5">
+            <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.14em] text-accent-text">
+              01 · Read
+            </span>
+            <p className="mt-1 text-xs font-semibold text-ink">I read every message personally.</p>
+          </li>
+          <li className="border-2 border-hard bg-bg-subtle p-3.5">
+            <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.14em] text-accent-text">
+              02 · Reply
+            </span>
+            <p className="mt-1 text-xs font-semibold text-ink">Expect a reply within 1–2 days.</p>
+          </li>
+          <li className="border-2 border-hard bg-bg-subtle p-3.5">
+            <span className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.14em] text-accent-text">
+              03 · Urgent?
+            </span>
+            <p className="mt-1 text-xs font-semibold text-ink">
+              Message via{' '}
+              <WhatsAppLink className="link-underline text-ink" />.
+            </p>
+          </li>
+        </ol>
+
         <Button variant="secondary" className="mt-7" onClick={() => setStatus('idle')}>
-          Send another
+          Send another message
         </Button>
       </div>
     );
   }
+
+  const guidance =
+    TOPIC_GUIDANCE[form.subject] ??
+    (form.subject.includes('Training') || form.subject.includes('notify')
+      ? {
+          placeholder: 'Share your current coding background and what you want to build in the course.',
+          hint: 'I will reply with upcoming cohort dates, setup notes, and next steps — zero obligation.',
+        }
+      : DEFAULT_GUIDANCE);
+
+  const messageLen = form.message.trim().length;
+  const messageReady = messageLen >= 10;
 
   return (
     <form
       ref={formRef}
       onSubmit={onSubmit}
       noValidate
-      className="card flex flex-col gap-6 p-6 sm:p-8"
+      className="card flex flex-col gap-6 p-6 shadow-nb sm:p-8"
       aria-labelledby="contact-form-title"
     >
-      <h2 id="contact-form-title" className="label">
-        Send a message
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="contact-form-title" className="label">
+          Send a message
+        </h2>
+        <span className="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-faint">
+          Replies within 1–2 days
+        </span>
+      </div>
+
+      {/* Recognition Over Recall: tactile 1-click topic chips instead of a hidden dropdown. */}
+      <div>
+        <span id="subject-label" className="label">
+          Topic
+        </span>
+        <div
+          id="subject"
+          role="radiogroup"
+          aria-labelledby="subject-label"
+          aria-invalid={errors.subject ? 'true' : undefined}
+          aria-describedby={errors.subject ? 'subject-error' : undefined}
+          className="mt-2.5 flex flex-wrap gap-2"
+        >
+          {SUBJECT_OPTIONS.map((option) => {
+            const selected = form.subject === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => {
+                  setForm((current) => ({ ...current, subject: option }));
+                  setErrors((current) => (current.subject ? { ...current, subject: null } : current));
+                }}
+                className={`nb-press-sm inline-flex h-10 cursor-pointer items-center gap-1.5 border-2 border-hard px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.06em] shadow-nb-sm ${
+                  selected ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'
+                }`}
+              >
+                {selected ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                {SHORT_LABELS[option] ?? option}
+              </button>
+            );
+          })}
+        </div>
+        {errors.subject ? (
+          <p id="subject-error" className="mt-2 text-xs font-medium text-critical">
+            {errors.subject}
+          </p>
+        ) : null}
+      </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Field
@@ -228,24 +337,23 @@ export default function ContactForm() {
       </div>
 
       <Field
-        id="subject"
-        label="Topic"
-        as="select"
-        options={SUBJECT_OPTIONS}
-        value={form.subject}
-        onChange={update('subject')}
-        error={errors.subject}
-      />
-
-      <Field
         id="message"
         label="Message"
         as="textarea"
         value={form.message}
         onChange={update('message')}
         error={errors.message}
-        placeholder="What are you building, or what would you like to learn?"
-        hint="Context helps. What you are working on, where you are stuck, or what you want out of it."
+        placeholder={guidance.placeholder}
+        hint={guidance.hint}
+        rightMeta={
+          <span
+            className={`font-mono text-[0.6875rem] uppercase tracking-[0.08em] ${
+              messageReady ? 'text-positive' : 'text-faint'
+            }`}
+          >
+            {messageReady ? 'Ready' : `${messageLen}/10 min chars`}
+          </span>
+        }
       />
 
       {/* Honeypot: off-screen and hidden from assistive tech, not display:none,

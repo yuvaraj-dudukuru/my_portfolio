@@ -1,6 +1,5 @@
-import { Suspense, lazy, useState } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import IntroCurtain, { shouldShowIntro } from './components/IntroCurtain.jsx';
+import { Suspense, lazy } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Footer from './components/layout/Footer.jsx';
 import Header from './components/layout/Header.jsx';
 import RouteManager from './components/layout/RouteManager.jsx';
@@ -42,15 +41,6 @@ function RouteFallback() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
-
-  // 'active' → curtain up | 'exiting' → panels sliding, page settling into
-  // place | 'done' → normal page. Decided once on mount so that navigating to
-  // "/" later in the session never re-triggers it.
-  const [introState, setIntroState] = useState(() =>
-    shouldShowIntro(pathname) ? 'active' : 'done',
-  );
-
   return (
     <>
       <a
@@ -62,18 +52,9 @@ export default function App() {
 
       <RouteManager />
 
-      {introState !== 'done' ? (
-        <IntroCurtain
-          onExitStart={() => setIntroState('exiting')}
-          onDone={() => setIntroState('done')}
-        />
-      ) : null}
-
       <Header />
 
-      {/* The scale-in lives on this wrapper rather than on the whole app, so the
-          fixed header is never inside a transformed ancestor. */}
-      <div className="app-shell" data-intro={introState}>
+      <div className="app-shell">
         <main id="main" tabIndex={-1} className="focus:outline-none">
           <Suspense fallback={<RouteFallback />}>
             <Routes>

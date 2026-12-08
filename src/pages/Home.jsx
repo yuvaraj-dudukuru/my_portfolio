@@ -27,9 +27,9 @@ export default function Home() {
       <WhatIBuild />
       <LabsPreview />
       <LearnPreview />
-      <WritingPreview />
-      <CurrentFocus />
-      <AboutPreview />
+      <CurrentFocus index="05" />
+      <AboutPreview index="06" />
+      <WritingPreview index="07" />
       <ContactCta />
     </>
   );

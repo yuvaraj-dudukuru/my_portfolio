@@ -1,9 +1,11 @@
-import { ArrowLeft, Check, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Plus, ShieldCheck } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/ui/Breadcrumbs.jsx';
 import Button from '../components/ui/Button.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
+import Tag from '../components/ui/Tag.jsx';
+import WhatsAppLink from '../components/ui/WhatsAppLink.jsx';
 import { courseFaq, getCourse } from '../data/courses.js';
 import { profile } from '../data/profile.js';
 import Seo from '../seo/Seo.jsx';
@@ -87,36 +89,45 @@ export default function CourseDetail() {
 
           {course.modules.length ? (
             <Block title="Curriculum">
-              <ol className="overflow-hidden rounded border-2 border-hard">
-                {course.modules.map((module, i) => (
-                  <li key={module.n} className={i ? 'border-t-2 border-hard' : ''}>
-                    <div className="grid gap-3 p-5 sm:grid-cols-[3rem_1fr] sm:gap-5">
-                      <span className="font-mono text-[0.6875rem] text-accent-text">{module.n}</span>
-                      <div>
-                        <div className="flex flex-wrap items-baseline justify-between gap-3">
-                          <h3 className="text-base font-semibold text-ink">{module.title}</h3>
-                          <span className="font-mono text-[0.6875rem] text-faint">
-                            {module.duration}
-                          </span>
+              <ol className="overflow-hidden border-2 border-hard">
+                {course.modules.map((module, i) => {
+                  const isCapstone = i === course.modules.length - 1;
+                  return (
+                    <li key={module.n} className={i ? 'border-t-2 border-hard' : ''}>
+                      <div className="grid gap-3 p-5 sm:grid-cols-[3.5rem_1fr] sm:gap-5">
+                        <span
+                          className={`inline-flex h-8 w-10 items-center justify-center border-2 border-hard font-mono text-xs font-bold ${
+                            isCapstone
+                              ? 'bg-accent text-accent-ink'
+                              : 'bg-surface text-accent-text'
+                          }`}
+                        >
+                          {module.n}
+                        </span>
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <h3 className="text-base font-extrabold uppercase tracking-tight text-ink">
+                                {module.title}
+                              </h3>
+                              {isCapstone ? <Tag tone="accent">Deliverable</Tag> : null}
+                            </div>
+                            <span className="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-faint">
+                              {module.duration}
+                            </span>
+                          </div>
+                          <ul className="mt-3 flex flex-col gap-2 border-l-2 border-line pl-3.5">
+                            {module.topics.map((topic) => (
+                              <li key={topic} className="text-sm text-muted">
+                                {topic}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                        <ul className="mt-3 flex flex-col gap-1.5">
-                          {module.topics.map((topic) => (
-                            <li
-                              key={topic}
-                              className="flex items-start gap-2.5 text-sm text-muted"
-                            >
-                              <span
-                                className="mt-2.5 h-px w-3 shrink-0 bg-hard"
-                                aria-hidden="true"
-                              />
-                              {topic}
-                            </li>
-                          ))}
-                        </ul>
                       </div>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ol>
             </Block>
           ) : (
@@ -201,10 +212,10 @@ export default function CourseDetail() {
           </Block>
         </div>
 
-        {/* Enrolment panel. Sticky on desktop so the price and the action stay
-            reachable while reading a long curriculum. */}
+        {/* Enrolment panel. Sticky on desktop so the price, risk-reversal signals
+            and primary action stay reachable while reading the curriculum. */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card p-6">
+          <div className="card p-6 shadow-nb">
             {course.price ? (
               <>
                 <p className="label">{course.price.note}</p>
@@ -215,7 +226,7 @@ export default function CourseDetail() {
             ) : (
               <>
                 <p className="label">Pricing</p>
-                <p className="mt-2 text-base text-ink">Not set yet</p>
+                <p className="mt-2 text-base font-bold text-ink">Not set yet</p>
               </>
             )}
 
@@ -228,28 +239,77 @@ export default function CourseDetail() {
               ].map((row) => (
                 <div key={row.label} className="flex items-baseline justify-between gap-4">
                   <dt className="label">{row.label}</dt>
-                  <dd className="text-right text-sm text-ink">{row.value}</dd>
+                  <dd className="text-right text-sm font-medium text-ink">{row.value}</dd>
                 </div>
               ))}
             </dl>
 
             <Button to={enrolHref} size="lg" className="mt-7 w-full">
               {isPlanned ? 'Tell me when it opens' : 'Enquire and enrol'}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
 
-            <p className="prose-body mt-4 text-xs">
-              {isPlanned
-                ? 'No payment, no waitlist theatre — just a note when the curriculum and dates are set.'
-                : 'Enquiring is not committing. I confirm cohort dates, setup and payment before anything else.'}
-            </p>
+            {/* Risk reversal placed right next to the primary CTA (Loss Aversion
+                inverted) rather than hidden in footer or FAQ. */}
+            <div className="mt-5 border-2 border-hard bg-bg-subtle p-4">
+              <div className="flex items-center gap-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-ink">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-positive" aria-hidden="true" />
+                {isPlanned ? 'No spam, no waitlist theatre' : 'Zero-risk enquiry'}
+              </div>
+              <ul className="mt-3 flex flex-col gap-2 text-xs leading-relaxed text-muted">
+                {isPlanned ? (
+                  <li>One note when curriculum and dates are ready.</li>
+                ) : (
+                  <>
+                    <li>· No payment taken on enquiry</li>
+                    <li>· Next cohort dates &amp; setup confirmed first</li>
+                    <li>· Ends with a reviewed capstone project</li>
+                  </>
+                )}
+              </ul>
+            </div>
+
+            <div className="mt-4 text-center">
+              <WhatsAppLink
+                className="link-underline font-mono text-xs text-muted hover:text-ink"
+                fallbackLabel="Ask a quick question instead"
+              >
+                Ask a quick question on WhatsApp
+              </WhatsAppLink>
+            </div>
           </div>
         </aside>
       </div>
 
-      <nav className="shell border-t-2 border-hard py-10">
+      <section className="shell border-t-2 border-hard py-10">
+        <div className="card flex flex-col gap-5 p-6 shadow-nb sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <p className="label text-accent-text">Next step</p>
+            <h2 className="mt-2 text-display-sm font-extrabold uppercase tracking-tight text-ink">
+              {isPlanned ? `Interested in ${course.title}?` : `Ready to build with ${course.title}?`}
+            </h2>
+            <p className="prose-body mt-2 max-w-xl text-sm">
+              {isPlanned
+                ? 'Leave your details and I will notify you once dates and curriculum are set.'
+                : 'Send an enquiry to check upcoming cohort timings and confirm whether this level fits you.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button to={enrolHref} size="lg">
+              {isPlanned ? 'Notify me' : 'Enquire and enrol'}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button to="/learn" size="lg" variant="secondary">
+              Compare all courses
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <nav className="shell border-t-2 border-hard py-8">
         <Link
           to="/learn"
-          className="group inline-flex items-center gap-2 rounded text-sm text-muted transition-colors hover:text-ink"
+          className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft
             className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"

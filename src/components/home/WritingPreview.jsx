@@ -1,23 +1,26 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { publishedArticles, plannedTopics } from '../../data/writing.js';
 import ArticleCard from '../cards/ArticleCard.jsx';
-import Button from '../ui/Button.jsx';
-import EmptyState from '../ui/EmptyState.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import SectionHeader from '../ui/SectionHeader.jsx';
 import Tag from '../ui/Tag.jsx';
 
-export default function WritingPreview() {
+export default function WritingPreview({ index = '07' }) {
   const hasArticles = publishedArticles.length > 0;
 
   return (
     <section className="section shell" aria-labelledby="writing-preview">
       <SectionHeader
         id="writing-preview"
-        index="05"
+        index={index}
         label="Writing"
-        title="Notes from inside the work"
-        description="Decisions are more useful written down than remembered. These are the ones worth explaining."
-        action={hasArticles ? { label: 'All writing', to: '/writing' } : undefined}
+        title={hasArticles ? 'Notes from inside the work' : 'Engineering notes, in drafting'}
+        description="Decisions are more useful written down than remembered. These are the architectural teardowns currently being written."
+        action={{
+          label: hasArticles ? 'All writing' : 'View drafting queue',
+          to: '/writing',
+        }}
       />
 
       <div className="mt-12">
@@ -28,28 +31,38 @@ export default function WritingPreview() {
             </Reveal>
           ))
         ) : (
-          <Reveal>
-            <EmptyState
-              label="No posts yet"
-              title="The first articles are in progress"
-              description="Rather than publish filler, here is what is actually being written."
-            >
-              <ul className="flex w-full flex-col gap-3 text-left">
-                {plannedTopics.map((topic) => (
-                  <li
-                    key={topic.title}
-                    className="flex flex-col gap-2 border-t-2 border-hard pt-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-                  >
-                    <span className="text-sm font-medium text-ink">{topic.title}</span>
-                    <Tag tone="muted">{topic.category}</Tag>
-                  </li>
-                ))}
-              </ul>
-              <Button to="/writing" variant="secondary" size="md">
-                Writing
-              </Button>
-            </EmptyState>
-          </Reveal>
+          /* Intentional editorial drafting grid rather than an empty-archive box:
+             frames upcoming writing as curiosity-gap substance without Negativity Bias. */
+          <div className="grid gap-4 md:grid-cols-3">
+            {plannedTopics.map((topic, i) => (
+              <Reveal key={topic.title} delay={i * 60} className="h-full">
+                <Link
+                  to="/writing"
+                  className="card-interactive group flex h-full flex-col justify-between p-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <Tag tone="muted">{topic.category}</Tag>
+                      <span className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-accent-text">
+                        Drafting
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-base font-extrabold leading-snug tracking-tight text-ink">
+                      {topic.title}
+                    </h3>
+                    <p className="prose-body mt-2.5 text-sm">{topic.note}</p>
+                  </div>
+                  <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-muted transition-colors group-hover:text-ink">
+                    Suggest a topic
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         )}
       </div>
     </section>

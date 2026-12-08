@@ -32,7 +32,7 @@ export default function LearnPreview() {
           ))}
         </div>
 
-        <Reveal className="mt-4 rounded border-2 border-hard bg-bg p-6 sm:p-7">
+        <Reveal className="mt-6 border-2 border-hard bg-bg p-6 shadow-nb sm:p-7">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <p className="label">Learning paths</p>
@@ -41,16 +41,16 @@ export default function LearnPreview() {
                 marked as such.
               </p>
             </div>
-            <ul className="flex flex-wrap items-center gap-2">
+            <ul className="flex flex-wrap items-center gap-3">
               {paths.map((path) => (
                 <li key={path.slug}>
                   <Link
                     to={`/learn#${path.slug}`}
-                    className="group inline-flex items-center gap-2 rounded border-2 border-hard px-3.5 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent-text"
+                    className="nb-press-sm group inline-flex h-11 items-center gap-2 border-2 border-hard bg-surface px-4 font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink shadow-nb-sm"
                   >
                     {path.title}
                     <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                   </Link>

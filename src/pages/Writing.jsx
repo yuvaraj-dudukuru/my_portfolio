@@ -51,7 +51,7 @@ export default function Writing() {
                     type="button"
                     onClick={() => setCategory(item)}
                     aria-pressed={isActive}
-                    className={`nb-press h-10 cursor-pointer border-2 border-hard px-3.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] shadow-nb-sm ${
+                    className={`nb-press-sm h-11 cursor-pointer border-2 border-hard px-3.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] shadow-nb-sm ${
                       isActive ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'
                     }`}
                   >

@@ -8,9 +8,9 @@
 //
 // Kept free of `import.meta.env`, the DOM and JSX so Node scripts can import it.
 //
-// Audited state (2026-09-17): this site sets **no cookies at all**. The only
-// client-side storage is two functional keys, both written in response to a
-// deliberate user action, both exempt from prior consent.
+// Audited state: this site sets **no cookies at all**. The only client-side
+// storage is a single functional preference key, written only in response to
+// clicking the theme toggle, exempt from prior consent.
 
 /**
  * @typedef {'necessary' | 'preferences' | 'analytics' | 'marketing'} CookieCategory
@@ -74,16 +74,6 @@ export const storageRegister = [
     category: 'preferences',
     duration: 'Until you clear your browser storage',
     source: 'src/context/ThemeContext.jsx',
-  },
-  {
-    name: 'yuvarajdevs_intro_seen',
-    type: 'sessionStorage',
-    provider: 'Lumora Space (this site)',
-    purpose:
-      'Records that you have already seen the opening screen, so it is not shown again while this browser tab is open.',
-    category: 'preferences',
-    duration: 'Until you close the tab',
-    source: 'src/components/IntroCurtain.jsx',
   },
 ];
 

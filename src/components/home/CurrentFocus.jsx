@@ -9,12 +9,12 @@ const updated = new Date(now.updatedAt).toLocaleDateString('en-GB', {
   year: 'numeric',
 });
 
-export default function CurrentFocus() {
+export default function CurrentFocus({ index = '05' }) {
   return (
     <section className="section shell" aria-labelledby="current-focus">
       <SectionHeader
         id="current-focus"
-        index="06"
+        index={index}
         label="Current focus"
         title="Where the time is going"
         description={`Four strands, honestly weighted. Last updated ${updated}.`}
@@ -31,7 +31,7 @@ export default function CurrentFocus() {
                   {item.href ? (
                     <Link
                       to={item.href}
-                      className="rounded text-sm font-medium leading-snug text-ink transition-colors hover:text-accent-text"
+                      className="text-sm font-medium leading-snug text-ink transition-colors hover:text-accent-text"
                     >
                       {item.title}
                     </Link>
