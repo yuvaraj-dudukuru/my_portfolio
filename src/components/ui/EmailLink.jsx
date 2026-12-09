@@ -29,7 +29,9 @@ export default function EmailLink({ className = '', children, fallbackLabel = 'C
 
   useEffect(() => {
     const configured = legal.contact.businessEmail;
-    if (isPlaceholder(configured) || !configured.includes('@')) return;
+    if (typeof configured !== 'string' || isPlaceholder(configured) || !configured.includes('@')) {
+      return;
+    }
     const [user, domain] = configured.split('@');
     setAddress(`${user}@${domain}`);
   }, []);
@@ -58,7 +60,9 @@ export function useBusinessEmail() {
 
   useEffect(() => {
     const configured = legal.contact.businessEmail;
-    if (isPlaceholder(configured) || !configured.includes('@')) return;
+    if (typeof configured !== 'string' || isPlaceholder(configured) || !configured.includes('@')) {
+      return;
+    }
     setAddress(configured);
   }, []);
 
