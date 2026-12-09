@@ -32,13 +32,18 @@ const dist = join(root, 'dist');
  * it. These block a production build; everything else only warns.
  */
 const REQUIRED_FOR_PRODUCTION = [
-  ['Legal entity name', legal.entity.legalName],
-  ['Entity registration number (CIN/LLPIN)', legal.entity.registrationNumber],
-  ['Registered address', legal.entity.registeredAddress],
-  ['GSTIN', legal.gst.gstin],
-  ['Grievance Officer name', legal.grievanceOfficer.name],
-  ['Grievance Officer email', legal.grievanceOfficer.email],
-  ['Business email', legal.contact.businessEmail],
+  ['Legal / operator name', legal.entity.legalName],
+  ['Operator capacity', legal.entity.type],
+  ['Operating location / address', legal.entity.registeredAddress],
+  ...(legal.entity.registrationNumber
+    ? [['Entity registration number (CIN/LLPIN)', legal.entity.registrationNumber]]
+    : []),
+  ...(legal.gst.registered ? [['GSTIN', legal.gst.gstin]] : []),
+  ['Grievance contact name', legal.grievanceOfficer.name],
+  ...(legal.grievanceOfficer.email
+    ? [['Grievance email', legal.grievanceOfficer.email]]
+    : []),
+  ...(legal.contact.businessEmail ? [['Business email', legal.contact.businessEmail]] : []),
 ];
 
 /**

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import LegalLayout from '../../components/legal/LegalLayout.jsx';
-import LegalValue, { WhenConfirmed } from '../../components/legal/LegalValue.jsx';
+import LegalValue from '../../components/legal/LegalValue.jsx';
 import EmailLink from '../../components/ui/EmailLink.jsx';
 import { legal } from '../../config/legal.js';
 import { storageRegister } from '../../config/cookies.js';
@@ -12,8 +12,6 @@ import { pageMeta } from '../../seo/routes.js';
 // repository, it is not listed — a policy that claims more collection than
 // actually happens is as wrong as one that claims less.
 
-const entity = <LegalValue value={legal.entity.legalName} label="legal entity name" />;
-
 export default function Privacy() {
   const sections = [
     {
@@ -23,17 +21,35 @@ export default function Privacy() {
         <>
           <p>
             This website, <strong>yuvarajdevs.tech</strong>, is operated by{' '}
-            <strong>{legal.entity.tradingName}</strong> ({entity}), a{' '}
-            <LegalValue value={legal.entity.type} label="entity type" /> registered in India under{' '}
-            <LegalValue value={legal.entity.registrationNumber} label="registration number" />.
+            <strong>{legal.entity.legalName}</strong>
+            {legal.entity.registrationNumber ? (
+              <>
+                {' '}
+                (trading as <strong>{legal.entity.tradingName}</strong>, a{' '}
+                <LegalValue value={legal.entity.type} label="entity type" /> registered in India
+                under{' '}
+                <LegalValue
+                  value={legal.entity.registrationNumber}
+                  label="registration number"
+                />
+                ).
+              </>
+            ) : (
+              <>
+                , operating independently as a freelancer under the trading name{' '}
+                <strong>{legal.entity.tradingName}</strong> (unincorporated — formal entity
+                registration pending).
+              </>
+            )}
           </p>
           <p>
             For the purposes of the <strong>Digital Personal Data Protection Act, 2023</strong>,{' '}
-            {legal.entity.tradingName} is the <strong>Data Fiduciary</strong> for the personal data
-            described below. You are the Data Principal.
+            {legal.entity.legalName} (trading as {legal.entity.tradingName}) is the{' '}
+            <strong>Data Fiduciary</strong> for the personal data described below. You are the Data
+            Principal.
           </p>
           <dl>
-            <dt>Registered address</dt>
+            <dt>{legal.entity.registrationNumber ? 'Registered address' : 'Operating location'}</dt>
             <dd>
               <LegalValue value={legal.entity.registeredAddress} label="registered address" />
             </dd>
@@ -41,10 +57,16 @@ export default function Privacy() {
             <dd>
               <EmailLink className="link-underline text-ink" />
             </dd>
-            <dt>Grievance Officer</dt>
+            <dt>Grievance contact</dt>
             <dd>
               <LegalValue value={legal.grievanceOfficer.name} label="grievance officer name" /> —{' '}
-              <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+              {legal.grievanceOfficer.email ? (
+                <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+              ) : (
+                <Link to="/contact" className="link-underline text-ink">
+                  contact form
+                </Link>
+              )}
             </dd>
           </dl>
         </>
@@ -102,10 +124,11 @@ export default function Privacy() {
 
           <h3>What we never ask for</h3>
           <p>
-            There are no user accounts on this site, so we hold no passwords. There is no checkout,
-            so we never see card, UPI or bank details. We do not ask for your date of birth, your
-            postal address, your phone number, your employer, your income or any government
-            identifier, and there is nowhere on this site to give them to us.
+            There are no user accounts on this site, so we hold no passwords. There is no checkout on
+            this website, so this site never sees card, UPI, bank or PayPal credentials (when you
+            confirm an enrolment, payment is handled directly through PayPal). We do not ask for
+            your date of birth, your postal address, your phone number, your employer, your income
+            or any government identifier, and there is nowhere on this site to give them to us.
           </p>
         </>
       ),
@@ -239,9 +262,9 @@ export default function Privacy() {
             advertising, not for anything.
           </p>
           <p>
-            It stores {storageRegister.length} small values in your own browser, both of which exist
-            only to remember a choice you made, and neither of which is ever sent to us or anyone
-            else:
+            It stores {storageRegister.length} small{' '}
+            {storageRegister.length === 1 ? 'value' : 'values'} in your own browser solely to
+            remember a choice you made, which is never sent to us or anyone else:
           </p>
           <ul>
             {storageRegister.map((entry) => (
@@ -251,11 +274,11 @@ export default function Privacy() {
             ))}
           </ul>
           <p>
-            The full register, including how long each one lasts, is on the{' '}
+            The full register, including how long it lasts, is on the{' '}
             <Link to="/cookies" className="link-underline text-ink">
               cookie policy
             </Link>
-            . Clearing your browser storage removes both, and the site keeps working without them.
+            . Clearing your browser storage removes it, and the site keeps working without it.
           </p>
         </>
       ),
@@ -293,8 +316,15 @@ export default function Privacy() {
             </li>
           </ul>
           <p>
-            To exercise any of these, write to{' '}
-            <LegalValue value={legal.grievanceOfficer.email} label="grievance email" /> or use the{' '}
+            To exercise any of these,{' '}
+            {legal.grievanceOfficer.email ? (
+              <>
+                write to <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />{' '}
+                or use the{' '}
+              </>
+            ) : (
+              'use the '
+            )}
             <Link to="/contact" className="link-underline text-ink">
               contact form
             </Link>
@@ -381,11 +411,17 @@ export default function Privacy() {
             <dd>
               <LegalValue value={legal.grievanceOfficer.name} label="grievance officer name" />
             </dd>
-            <dt>Email</dt>
+            <dt>Contact</dt>
             <dd>
-              <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+              {legal.grievanceOfficer.email ? (
+                <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+              ) : (
+                <Link to="/contact" className="link-underline text-ink">
+                  Contact form (/contact)
+                </Link>
+              )}
             </dd>
-            <dt>Address</dt>
+            <dt>{legal.entity.registrationNumber ? 'Address' : 'Location'}</dt>
             <dd>
               <LegalValue value={legal.entity.registeredAddress} label="registered address" />
             </dd>
@@ -417,12 +453,10 @@ export default function Privacy() {
             of the page. Version {legal.policies.privacy.version} is the current one. We do not
             apply changes retroactively to data already collected under an earlier version.
           </p>
-          <WhenConfirmed value={legal.entity.legalName}>
-            <p>
-              Questions about this policy go to{' '}
-              <EmailLink className="link-underline text-ink" />.
-            </p>
-          </WhenConfirmed>
+          <p>
+            Questions about this policy go through{' '}
+            <EmailLink className="link-underline text-ink" fallbackLabel="the contact form" />.
+          </p>
         </>
       ),
     },

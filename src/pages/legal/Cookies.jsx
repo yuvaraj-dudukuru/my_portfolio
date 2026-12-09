@@ -69,8 +69,9 @@ export default function Cookies() {
             <p>
               <strong>This website sets no cookies.</strong> None at all — no analytics, no
               advertising, no tracking, first-party or third-party. It stores{' '}
-              {storageRegister.length} small values in your own browser to remember choices you
-              made, and those never leave your device.
+              {storageRegister.length} small{' '}
+              {storageRegister.length === 1 ? 'value' : 'values'} in your own browser to remember a
+              choice you made, and it never leaves your device.
             </p>
           </div>
           <p>
@@ -87,15 +88,15 @@ export default function Cookies() {
       body: (
         <>
           <p>
-            Both entries use your browser&rsquo;s own storage rather than cookies, which means they
-            are never attached to a network request and are never transmitted to us or to anyone
-            else.
+            {storageRegister.length === 1 ? 'This entry uses' : 'These entries use'} your
+            browser&rsquo;s own storage rather than cookies, which means it is never attached to a
+            network request and is never transmitted to us or to anyone else.
           </p>
           <StorageTable />
           <p>
-            You can delete both at any time by clearing site data for this site in your browser
-            settings. Nothing breaks: the site simply forgets your theme and shows the opening
-            screen again.
+            You can delete it at any time by clearing site data for this site in your browser
+            settings. Nothing breaks: the site simply resets your theme choice to the default dark
+            theme.
           </p>
         </>
       ),

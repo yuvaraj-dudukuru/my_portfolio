@@ -1,57 +1,69 @@
+import { Link } from 'react-router-dom';
 import EmailLink from '../ui/EmailLink.jsx';
 import LegalValue from './LegalValue.jsx';
 import { legal } from '../../config/legal.js';
 
 /**
- * The seller's identity, as the Consumer Protection (E-Commerce) Rules 2020
- * require it to be displayed: legal name, registration, registered address, GST
- * registration, a contact route and the grievance officer.
- *
- * Rendered site-wide in the footer and again in full on /contact. Every value
- * comes from src/config/legal.js — there is no second copy of these details
- * anywhere in the codebase.
- *
- * `headingId` is opt-in because /contact renders this twice — once in the page
- * and once in the footer — and two elements may not share an id.
+ * Operator / seller identity, rendered site-wide in the footer and again in
+ * full on /contact. Adapts cleanly between an unincorporated freelancer and a
+ * registered corporate entity once incorporation details are populated.
  *
  * @param {{ variant?: 'compact' | 'full', className?: string, headingId?: string }} props
  */
 export default function BusinessDetails({ variant = 'compact', className = '', headingId }) {
+  const isIncorporated = Boolean(legal.entity.registrationNumber);
+
   const rows = [
-    { label: 'Legal entity', value: <LegalValue value={legal.entity.legalName} label="legal entity name" /> },
-    { label: 'Entity type', value: <LegalValue value={legal.entity.type} label="entity type" /> },
     {
-      label: 'Registration no.',
-      value: <LegalValue value={legal.entity.registrationNumber} label="registration number" />,
+      label: isIncorporated ? 'Legal entity' : 'Operator',
+      value: <LegalValue value={legal.entity.legalName} label="legal entity name" />,
     },
+    { label: 'Capacity', value: <LegalValue value={legal.entity.type} label="entity type" /> },
+    ...(isIncorporated
+      ? [
+          {
+            label: 'Registration no.',
+            value: (
+              <LegalValue value={legal.entity.registrationNumber} label="registration number" />
+            ),
+          },
+        ]
+      : []),
     {
       label: 'GSTIN',
       value: legal.gst.registered ? (
         <LegalValue value={legal.gst.gstin} label="GSTIN" />
       ) : (
-        'Not registered'
+        'Not registered (unincorporated freelancer)'
       ),
     },
     {
-      label: 'Registered address',
+      label: isIncorporated ? 'Registered address' : 'Operating location',
       value: <LegalValue value={legal.entity.registeredAddress} label="registered address" />,
     },
-    { label: 'Email', value: <EmailLink className="link-underline text-ink" /> },
+    { label: 'Payments', value: 'PayPal (arranged after direct enquiry)' },
+    { label: 'Contact', value: <EmailLink className="link-underline text-ink" /> },
     ...(legal.contact.phone ? [{ label: 'Phone', value: legal.contact.phone }] : []),
     {
-      label: 'Grievance Officer',
+      label: 'Grievance contact',
       value: (
         <>
           <LegalValue value={legal.grievanceOfficer.name} label="grievance officer name" />
           <span className="block">
-            <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+            {legal.grievanceOfficer.email ? (
+              <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+            ) : (
+              <Link to="/contact" className="link-underline text-ink">
+                Via contact form
+              </Link>
+            )}
           </span>
         </>
       ),
     },
   ];
 
-  const visible = variant === 'compact' ? rows.filter((row) => row.label !== 'Entity type') : rows;
+  const visible = variant === 'compact' ? rows.filter((row) => row.label !== 'Capacity') : rows;
 
   return (
     <div className={className}>
@@ -59,8 +71,9 @@ export default function BusinessDetails({ variant = 'compact', className = '', h
         Business details
       </h2>
       <p className="prose-body mt-4 max-w-prose text-[0.9375rem]">
-        Courses and mentoring on this site are sold by{' '}
-        <strong className="font-semibold text-ink">{legal.entity.tradingName}</strong>.
+        Courses and mentoring on this site are offered independently by{' '}
+        <strong className="font-semibold text-ink">{legal.entity.legalName}</strong> under the
+        trading name <strong className="font-semibold text-ink">{legal.entity.tradingName}</strong>.
       </p>
       <dl
         className={

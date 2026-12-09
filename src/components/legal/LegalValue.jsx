@@ -14,6 +14,8 @@ import { isPlaceholder, placeholderLabel } from '../../config/legal.js';
  * @param {string} [props.className]
  */
 export default function LegalValue({ value, label, className = '' }) {
+  if (value == null || value === '') return null;
+
   if (!isPlaceholder(value)) {
     return <span className={className}>{String(value)}</span>;
   }

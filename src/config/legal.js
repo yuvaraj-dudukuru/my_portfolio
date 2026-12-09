@@ -12,9 +12,12 @@
 //  - Every unresolved token is listed in docs/OPEN_ITEMS.md, and
 //    `npm run check:legal` prints the ones still outstanding.
 //
-// Confirmed facts, on the owner's instruction (2026-09-17):
-//  - Courses are sold by Lumora Space, not by Yuvaraj Dudukuru personally.
-//  - Lumora Space is GST-registered.
+// Confirmed current status (updated 2026-12-09):
+//  - Yuvaraj Dudukuru is currently operating as an independent freelancer
+//    (unincorporated, no corporate entity registered yet) under the trading
+//    name Lumora Space.
+//  - Not yet GST-registered (`gst.registered: false`).
+//  - Payments are currently handled via PayPal after direct confirmation.
 //  - Fraylon Technologies is a past role and is never a contracting party.
 
 /** A value that has not been confirmed yet. */
@@ -40,25 +43,27 @@ export function placeholderLabel(value) {
 
 export const legal = {
   /**
-   * The entity that contracts with course participants. `tradingName` is
-   * confirmed; everything else is pending the incorporation paperwork.
+   * Currently operated independently by Yuvaraj Dudukuru as a freelancer
+   * (unincorporated — formal entity registration pending).
    */
   entity: {
     tradingName: 'Lumora Space',
-    legalName: '{{LEGAL_ENTITY_NAME}}',
-    type: '{{ENTITY_TYPE}}',
-    registrationNumber: '{{ENTITY_REG_NO}}',
-    registeredAddress: '{{REGISTERED_ADDRESS}}',
+    legalName: 'Yuvaraj Dudukuru',
+    type: 'Independent Freelancer (Unincorporated)',
+    /** @type {string | null} Null until an incorporated entity is registered. */
+    registrationNumber: null,
+    registeredAddress: 'Hyderabad, Telangana, India',
   },
 
   /**
-   * Registration is confirmed. Whether the published prices already include GST
-   * is not, so `pricesIncludeGst` stays null and the price components must say
-   * so rather than pick a side. Resolved in Phase 3.
+   * Not currently GST-registered while operating as an early-stage freelancer.
+   * Update `registered`, `gstin`, `pricesIncludeGst` and `ratePercent` once
+   * GST registration is obtained.
    */
   gst: {
-    registered: true,
-    gstin: '{{GSTIN}}',
+    registered: false,
+    /** @type {string | null} */
+    gstin: null,
     /** @type {boolean | null} */
     pricesIncludeGst: null,
     /** @type {number | null} */
@@ -66,12 +71,12 @@ export const legal = {
   },
 
   /**
-   * No business mailbox exists yet. Until one does, every published email
-   * affordance routes to /contact — the form still reaches the owner through
-   * EmailJS without publishing a personal address. See <EmailLink>.
+   * No dedicated business mailbox exists yet, so email affordances route
+   * safely to `/contact` via EmailJS without exposing a personal address.
    */
   contact: {
-    businessEmail: '{{BUSINESS_EMAIL}}',
+    /** @type {string | null} */
+    businessEmail: null,
     /** @type {string | null} Optional under the E-Commerce Rules; omitted when null. */
     phone: null,
     /**
@@ -83,43 +88,52 @@ export const legal = {
     fallbackPath: '/contact',
   },
 
-  /** Required by DPDP s.13 and the Consumer Protection (E-Commerce) Rules 2020. */
+  /** Required by DPDP s.13 and Consumer Protection guidance. */
   grievanceOfficer: {
-    name: '{{GRIEVANCE_OFFICER_NAME}}',
-    email: '{{GRIEVANCE_EMAIL}}',
+    name: 'Yuvaraj Dudukuru',
+    /** @type {string | null} Routed via `/contact` until a dedicated address is set. */
+    email: null,
     /** Working days to acknowledge a grievance. */
-    acknowledgeDays: '{{GRIEVANCE_ACK_DAYS}}',
+    acknowledgeDays: 2,
     /** Days to resolve. */
-    resolveDays: '{{GRIEVANCE_RESOLVE_DAYS}}',
+    resolveDays: 30,
   },
 
   /** Days to respond to a data-principal rights request (access/correction/erasure). */
-  rightsResponseDays: '{{RIGHTS_RESPONSE_DAYS}}',
+  rightsResponseDays: 30,
 
   jurisdiction: {
     country: 'India',
-    city: '{{JURISDICTION_CITY}}',
+    city: 'Hyderabad',
   },
 
   refund: {
-    windowDays: '{{REFUND_WINDOW_DAYS}}',
-    processingDays: '{{REFUND_PROCESSING_DAYS}}',
+    windowDays: 7,
+    processingDays: 7,
   },
 
   privacy: {
     /** How long an enquiry sent through the contact form is kept. */
-    contactRetentionMonths: '{{CONTACT_RETENTION_MONTHS}}',
+    contactRetentionMonths: 24,
     /**
-     * Processors that receive personal data. Derived from the Phase 0 audit —
-     * add nothing here that is not actually wired up in the code.
+     * Processors that receive personal data. Derived from the live code and
+     * payment flow — add nothing here that is not actually used.
      */
     processors: [
       {
         name: 'EmailJS',
-        purpose: 'Delivers the contact form to the course team as email.',
+        purpose: 'Delivers the contact form to Yuvaraj Dudukuru as email.',
         data: 'Name, email address, topic, message, plus the IP address and browser user agent of the request.',
         location: 'United States',
         url: 'https://www.emailjs.com/legal/privacy-policy/',
+      },
+      {
+        name: 'PayPal',
+        purpose:
+          'Processes voluntary payments for confirmed courses or mentoring sessions when you choose to enrol. Never loaded or called while browsing this website.',
+        data: 'Payment details and billing information you provide directly to PayPal.',
+        location: 'United States and international jurisdictions',
+        url: 'https://www.paypal.com/webapps/mpp/ua/privacy-full',
       },
       {
         name: 'Vercel',
@@ -145,10 +159,10 @@ export const legal = {
    * version is what a stored consent record would be pinned to.
    */
   policies: {
-    privacy: { version: '0.1.0', lastUpdated: '2026-09-17' },
-    terms: { version: '0.1.0', lastUpdated: '2026-09-17' },
-    refund: { version: '0.1.0', lastUpdated: '2026-09-17' },
-    cookies: { version: '0.1.0', lastUpdated: '2026-09-17' },
+    privacy: { version: '0.2.0', lastUpdated: '2026-12-09' },
+    terms: { version: '0.2.0', lastUpdated: '2026-12-09' },
+    refund: { version: '0.2.0', lastUpdated: '2026-12-09' },
+    cookies: { version: '0.2.0', lastUpdated: '2026-12-09' },
   },
 };
 

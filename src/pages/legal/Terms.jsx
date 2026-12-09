@@ -42,18 +42,34 @@ export default function Terms() {
       body: (
         <>
           <p>
-            Courses, learning paths and mentoring are sold and delivered by{' '}
-            <strong>{legal.entity.tradingName}</strong> (
-            <LegalValue value={legal.entity.legalName} label="legal entity name" />), a{' '}
-            <LegalValue value={legal.entity.type} label="entity type" /> registered in India under{' '}
-            <LegalValue value={legal.entity.registrationNumber} label="registration number" />, with
-            its registered office at{' '}
-            <LegalValue value={legal.entity.registeredAddress} label="registered address" />.
+            Courses, learning paths and mentoring are offered and delivered by{' '}
+            <strong>{legal.entity.legalName}</strong>
+            {legal.entity.registrationNumber ? (
+              <>
+                {' '}
+                (trading as <strong>{legal.entity.tradingName}</strong>, a{' '}
+                <LegalValue value={legal.entity.type} label="entity type" /> registered in India
+                under{' '}
+                <LegalValue
+                  value={legal.entity.registrationNumber}
+                  label="registration number"
+                />
+                ), with its registered office at{' '}
+                <LegalValue value={legal.entity.registeredAddress} label="registered address" />.
+              </>
+            ) : (
+              <>
+                , operating independently as a freelancer under the trading name{' '}
+                <strong>{legal.entity.tradingName}</strong> from{' '}
+                <LegalValue value={legal.entity.registeredAddress} label="operating location" />{' '}
+                (unincorporated — formal entity registration pending).
+              </>
+            )}
           </p>
           <p>
             &ldquo;We&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo; in these terms mean{' '}
-            {legal.entity.tradingName}. &ldquo;You&rdquo; means the person using the site or taking
-            part in a session.
+            {legal.entity.legalName} trading as {legal.entity.tradingName}. &ldquo;You&rdquo; means
+            the person using the site or taking part in a session.
           </p>
           <div className="legal-note">
             <p>
@@ -142,9 +158,20 @@ export default function Terms() {
             <Link to="/learn" className="link-underline text-ink">
               Learn
             </Link>
-            . {legal.entity.tradingName} is registered for GST in India under GSTIN{' '}
-            <LegalValue value={legal.gst.gstin} label="GSTIN" />, and the tax treatment of a fee is
-            stated alongside the price it belongs to.
+            .{' '}
+            {legal.gst.registered ? (
+              <>
+                {legal.entity.tradingName} is registered for GST in India under GSTIN{' '}
+                <LegalValue value={legal.gst.gstin} label="GSTIN" />, and the tax treatment of a
+                fee is stated alongside the price it belongs to.
+              </>
+            ) : (
+              <>
+                Because {legal.entity.tradingName} is currently operated by an independent
+                freelancer not registered for GST, the quoted fee in INR is the final course fee
+                and no additional GST is added on top.
+              </>
+            )}
           </p>
           <p>
             We do not add charges at a later stage that were not shown to you when you decided. If a
@@ -152,9 +179,10 @@ export default function Terms() {
             already been confirmed.
           </p>
           <p>
-            Payment is arranged directly with us. This website never collects card, UPI or bank
-            details, and you should be suspicious of any page claiming to take payment on its
-            behalf.
+            Payment is arranged directly after confirming cohort dates or mentoring scope, and is
+            currently processed via <strong>PayPal</strong> (PayPal&rsquo;s own terms and any
+            applicable currency-conversion fees apply on PayPal). This website itself has no
+            checkout and never collects or stores your card, bank or PayPal credentials.
           </p>
           <p>
             Cancellations and refunds are governed by the{' '}
@@ -348,20 +376,27 @@ export default function Terms() {
           <dl>
             <dt>{legal.entity.tradingName}</dt>
             <dd>
-              <LegalValue value={legal.entity.legalName} label="legal entity name" />
+              <LegalValue value={legal.entity.legalName} label="legal entity name" /> (
+              <LegalValue value={legal.entity.type} label="entity type" />)
             </dd>
-            <dt>Registered address</dt>
+            <dt>{legal.entity.registrationNumber ? 'Registered address' : 'Operating location'}</dt>
             <dd>
               <LegalValue value={legal.entity.registeredAddress} label="registered address" />
             </dd>
-            <dt>Email</dt>
+            <dt>Email / Enquiries</dt>
             <dd>
               <EmailLink className="link-underline text-ink" />
             </dd>
-            <dt>Grievance Officer</dt>
+            <dt>Grievance contact</dt>
             <dd>
               <LegalValue value={legal.grievanceOfficer.name} label="grievance officer name" /> —{' '}
-              <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+              {legal.grievanceOfficer.email ? (
+                <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />
+              ) : (
+                <Link to="/contact" className="link-underline text-ink">
+                  contact form
+                </Link>
+              )}
             </dd>
           </dl>
           <p>

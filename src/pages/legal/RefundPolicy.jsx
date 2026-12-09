@@ -153,8 +153,15 @@ export default function RefundPolicy() {
           <p>Write to us. That is the whole process — there is no form to hunt for and no retention call.</p>
           <ol>
             <li>
-              Email{' '}
-              <LegalValue value={legal.grievanceOfficer.email} label="grievance email" /> or use the{' '}
+              {legal.grievanceOfficer.email ? (
+                <>
+                  Email{' '}
+                  <LegalValue value={legal.grievanceOfficer.email} label="grievance email" /> or
+                  use the{' '}
+                </>
+              ) : (
+                'Send a request via the '
+              )}
               <Link to="/contact" className="link-underline text-ink">
                 contact form
               </Link>
@@ -179,16 +186,16 @@ export default function RefundPolicy() {
       body: (
         <>
           <p>
-            Refunds go back to <strong>the same method you paid with</strong> — the same card, the
-            same UPI ID, the same bank account. We do not issue credit notes or vouchers in place of
-            a refund unless you ask us to.
+            Refunds go back to <strong>the same method you paid with</strong> — for example, your
+            PayPal account or the original funding source used on PayPal. We do not issue credit
+            notes or vouchers in place of a refund unless you ask us to.
           </p>
           <p>
             We start the refund within {processingDays} working days of agreeing it. How long it
-            then takes to appear is up to your bank or payment provider, and is usually a further
-            few working days.
+            then takes to appear is up to PayPal or your bank/card provider, and is usually a
+            further few working days.
           </p>
-          <p>Where GST was charged on the fee, it is refunded along with it.</p>
+          <p>Where GST applies and was charged on the fee, it is refunded along with it.</p>
         </>
       ),
     },
@@ -216,10 +223,16 @@ export default function RefundPolicy() {
         <>
           <p>
             If something here is unclear, or you think this policy has been applied unfairly, contact{' '}
-            <LegalValue value={legal.grievanceOfficer.name} label="grievance officer name" /> at{' '}
-            <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />, or{' '}
-            <EmailLink className="link-underline text-ink">write to us</EmailLink>. Unresolved
-            complaints can be taken to the appropriate consumer forum in{' '}
+            <LegalValue value={legal.grievanceOfficer.name} label="grievance officer name" />{' '}
+            {legal.grievanceOfficer.email ? (
+              <>
+                at <LegalValue value={legal.grievanceOfficer.email} label="grievance email" />, or{' '}
+              </>
+            ) : (
+              'via '
+            )}
+            <EmailLink className="link-underline text-ink" fallbackLabel="the contact form" />.
+            Unresolved complaints can be taken to the appropriate consumer forum in{' '}
             <LegalValue value={legal.jurisdiction.city} label="jurisdiction city" />.
           </p>
         </>

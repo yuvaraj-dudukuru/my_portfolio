@@ -35,8 +35,8 @@ export default function LegalLayout({ label = 'Legal', title, lede, policy, sect
           <p className="shell flex items-start gap-3 py-3 text-sm font-semibold text-critical">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Draft — pending legal review. This page has not been reviewed by a lawyer and
-              contains unconfirmed values. Development builds only.
+              Draft — pending formal legal review. This page has not been reviewed by a lawyer.
+              Development builds only.
             </span>
           </p>
         </div>
