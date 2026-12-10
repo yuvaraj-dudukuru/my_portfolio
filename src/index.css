@@ -172,6 +172,65 @@
     box-shadow: 2px 2px 0 0 rgb(var(--c-shadow));
   }
 
+  /* Keyboard parity with hover: when a card's stretched title link has focus,
+     the whole card (its real hit area) lifts and takes the ring. */
+  @supports selector(:has(*)) {
+    .card-interactive:has(.stretched:focus-visible) {
+      outline: 3px solid rgb(var(--c-text));
+      outline-offset: 4px;
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 0 rgb(var(--c-shadow));
+      background-color: rgb(var(--c-surface-hover));
+    }
+
+    .card-interactive .stretched:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* Pipeline trace: on hover or keyboard focus, the architecture nodes of a
+     work card fill in order, left to right, like a request moving through the
+     system. Purely colour; the stagger comes from per-node --i. Under reduced
+     motion the global rule collapses it to an instant fill. */
+  .pipeline-node {
+    transition:
+      background-color 0.16s linear,
+      color 0.16s linear;
+    transition-delay: 0ms;
+  }
+
+  .group:hover .pipeline-node,
+  .group:focus-within .pipeline-node {
+    background-color: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-ink));
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  /* The emphasised word in the hero arrives with a hard "stamp": it lands
+     slightly large with no shadow, then settles into its offset shadow. One
+     animated element above the fold, not many. */
+  .stamp-in {
+    animation: stamp-in 0.42s cubic-bezier(0.8, 0, 0.2, 1) 0.28s both;
+  }
+
+  @keyframes stamp-in {
+    0% {
+      opacity: 0;
+      transform: scale(1.08) rotate(-1.5deg);
+      box-shadow: 0 0 0 0 rgb(var(--c-shadow));
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.98) rotate(0deg);
+      box-shadow: 0 0 0 0 rgb(var(--c-shadow));
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+      box-shadow: 6px 6px 0 0 rgb(var(--c-shadow));
+    }
+  }
+
   /* The same physical model for buttons and any other pressable element. */
   .nb-press {
     transition:
@@ -355,8 +414,21 @@
 
   .nb-press:hover:not(:disabled),
   .nb-press-sm:hover:not(:disabled),
-  .card-interactive:hover {
+  .card-interactive:hover,
+  .card-interactive:has(.stretched:focus-visible) {
     transform: none;
+  }
+
+  /* The global rule shortens durations but not delays; without this the
+     pipeline would still fill node by node. Fill all at once instead. */
+  .pipeline-node {
+    transition-delay: 0ms !important;
+  }
+
+  /* The stamp ends on its shadow; without motion it should simply be there. */
+  .stamp-in {
+    animation: none !important;
+    box-shadow: 6px 6px 0 0 rgb(var(--c-shadow));
   }
 }
 

@@ -38,9 +38,11 @@ export default function WhatIBuild() {
                 <div className="flex items-center justify-between gap-4">
                   <p className="label">[ {capability.index} ]</p>
                   {proof ? (
+                    // 44px tall hit area (it was ~16px): this is the claim-to-proof
+                    // jump, the single most valuable click in the section.
                     <Link
                       to={proof.to}
-                      className="group inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-accent-text transition-colors hover:text-ink"
+                      className="group -my-3 inline-flex min-h-[44px] items-center gap-1.5 border-b-2 border-transparent font-mono text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-accent-text transition-colors hover:border-accent hover:text-ink"
                     >
                       {proof.label}
                       <ArrowRight

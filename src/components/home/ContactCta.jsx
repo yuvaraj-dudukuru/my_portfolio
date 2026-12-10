@@ -1,4 +1,5 @@
-import { ArrowRight, GraduationCap, Mail } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, GraduationCap, Mail } from 'lucide-react';
+import { cn } from '../../utils/cn.js';
 import { Link } from 'react-router-dom';
 import { profile } from '../../data/profile.js';
 import EmailLink from '../ui/EmailLink.jsx';
@@ -16,6 +17,10 @@ const routes = [
     description:
       'Engineering work, collaboration, internships, or a question about something on this site.',
     action: 'Start a conversation',
+    // The default path. It gets the accent shadow and accent action text so
+    // the eye lands on it first (von Restorff); the student path stays a full,
+    // equal-sized card so it is never hidden, just not the default.
+    primary: true,
   },
   {
     to: '/learn',
@@ -26,6 +31,9 @@ const routes = [
     action: 'See courses',
   },
 ];
+
+const DIRECT_CLASS =
+  'nb-press-sm inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border-2 border-hard bg-surface px-3.5 font-mono text-xs font-bold text-ink shadow-nb-sm';
 
 export default function ContactCta() {
   return (
@@ -41,13 +49,29 @@ export default function ContactCta() {
       <div className="mt-12 grid gap-4 md:grid-cols-2">
         {routes.map((route, i) => (
           <Reveal key={route.to} delay={i * 70} className="h-full">
-            <Link to={route.to} className="card-interactive group flex h-full flex-col p-7 sm:p-8">
-              <route.icon className="h-5 w-5 text-faint" aria-hidden="true" />
+            <Link
+              to={route.to}
+              className={cn(
+                'card-interactive group flex h-full flex-col p-7 sm:p-8',
+                route.primary && 'shadow-nb-accent hover:shadow-nb-accent-lg',
+              )}
+            >
+              <route.icon
+                className={cn('h-5 w-5', route.primary ? 'text-accent-text' : 'text-faint')}
+                aria-hidden="true"
+              />
               <h3 className="mt-6 text-display-sm font-extrabold uppercase tracking-tight text-ink">
                 {route.label}
               </h3>
               <p className="prose-body mt-3 flex-1 text-[0.9375rem]">{route.description}</p>
-              <span className="mt-8 inline-flex items-center gap-2 text-sm text-muted transition-colors group-hover:text-accent-text">
+              <span
+                className={cn(
+                  'mt-8 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors',
+                  route.primary
+                    ? 'text-accent-text group-hover:text-ink'
+                    : 'text-muted group-hover:text-accent-text',
+                )}
+              >
                 {route.action}
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
@@ -59,15 +83,17 @@ export default function ContactCta() {
         ))}
       </div>
 
-      <Reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2">
-        <EmailLink
-          className="link-underline font-mono text-xs text-muted transition-colors hover:text-ink"
-          fallbackLabel="Email"
-        />
-        <WhatsAppLink
-          className="link-underline font-mono text-xs text-muted transition-colors hover:text-ink"
-          showNumber
-        />
+      {/* Zero-form shortcuts for people who already know what they want:
+          direct channels plus the résumé, each a full 44px target rather than a
+          line of small print. */}
+      <Reveal className="mt-8 flex flex-wrap items-center gap-3">
+        <span className="label mr-1 w-full sm:w-auto">Or directly</span>
+        <EmailLink className={DIRECT_CLASS} fallbackLabel="Email" />
+        <WhatsAppLink className={DIRECT_CLASS} showNumber />
+        <a href={profile.resumeUrl} className={DIRECT_CLASS}>
+          Résumé (PDF)
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
       </Reveal>
     </section>
   );

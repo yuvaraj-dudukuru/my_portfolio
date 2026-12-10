@@ -47,8 +47,11 @@ export const profile = {
   // Figures the owner can stand behind. Deliberately approximate, never precise
   // numbers that imply tracking that does not exist.
   signals: [
-    { value: '100+', label: 'Students taught', note: 'Across 1:1 and cohort sessions' },
+    // Order is deliberate: the first figure a visitor reads anchors how the
+    // rest of the page is framed. It leads with engineering output so it
+    // agrees with the H1, and teaching reach follows as supporting proof.
     { value: '5+', label: 'Systems shipped', note: 'Deployed and in use or demoable' },
+    { value: '100+', label: 'Students taught', note: 'Across 1:1 and cohort sessions' },
     { value: '3', label: 'Disciplines', note: 'AI/DS, product engineering, teaching' },
   ],
 };

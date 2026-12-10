@@ -32,7 +32,7 @@ export default function Hero() {
           >
             AI &amp; Data Science
             <br />
-            <span className="mt-1.5 inline-block border-2 border-hard bg-accent px-3.5 text-accent-ink shadow-nb">
+            <span className="stamp-in mt-1.5 inline-block border-2 border-hard bg-accent px-3.5 text-accent-ink shadow-nb">
               Engineer
             </span>
           </h1>
@@ -50,25 +50,37 @@ export default function Hero() {
             project-based engineering cohorts — turning messy problems into working tools.
           </p>
 
+          {/* CTA hierarchy follows the two highest-intent visitor jobs. A
+              recruiter's next steps are "show me the work" and "give me the
+              résumé", so those are the two weighted buttons. Courses serve a
+              different audience and stay reachable, but as a quiet text link
+              so they do not compete for the first click (Hick's law). */}
           <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
             <Button to="/work" size="lg">
               Explore case studies
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button to="/learn" size="lg" variant="secondary">
-              Browse live courses
-            </Button>
-            <Button href={profile.resumeUrl} size="lg" variant="ghost">
+            <Button href={profile.resumeUrl} size="lg" variant="secondary">
               Résumé (PDF)
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
+            <Link
+              to="/learn"
+              className="link-underline inline-flex min-h-[44px] items-center font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted hover:text-ink"
+            >
+              Or browse live courses
+            </Link>
           </div>
 
           {/* Anchoring proof bar: lead with verifiable track-record signals above the
               fold instead of burying them near the footer. */}
           <dl className="mt-10 grid grid-cols-1 divide-y-2 divide-hard border-2 border-hard bg-surface shadow-nb sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
-            {profile.signals.map((signal) => (
-              <div key={signal.label} className="p-4 sm:p-5">
+            {profile.signals.map((signal, i) => (
+              <div
+                key={signal.label}
+                className="animate-reveal-up p-4 sm:p-5"
+                style={{ animationDelay: `${420 + i * 90}ms` }}
+              >
                 <dt className="label">{signal.label}</dt>
                 <dd className="tabular mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                   {signal.value}
@@ -185,10 +197,10 @@ export default function Hero() {
             ))}
           </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-hard bg-bg-subtle px-4 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 border-t-2 border-hard bg-bg-subtle px-4 py-1">
             <Link
               to="/now"
-              className="group inline-flex items-center gap-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-ink"
+              className="group inline-flex min-h-[44px] items-center gap-2 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-ink"
             >
               <span className="border-b-2 border-accent pb-0.5">What I&rsquo;m doing now</span>
               <ArrowRight
@@ -198,7 +210,7 @@ export default function Hero() {
             </Link>
             <Link
               to="/contact"
-              className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink"
+              className="inline-flex min-h-[44px] items-center font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink"
             >
               Get in touch →
             </Link>
