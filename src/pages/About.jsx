@@ -36,7 +36,7 @@ export default function About() {
         lede={profile.positioning}
       />
 
-      <div className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_18rem] lg:gap-16">
+      <div className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_18rem] lg:gap-16 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-10">
           <Reveal className="max-w-prose border-t-2 border-hard pt-8">
             <div className="prose-body text-base">

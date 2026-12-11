@@ -57,7 +57,7 @@ export default {
       fontSize: {
         // Loud, tight display scale. Line-heights tuned per step, not global.
         'display-xl': [
-          'clamp(2.15rem, 1.35rem + 4.4vw, 5rem)',
+          'clamp(2.15rem, 1.35rem + 4.4vw, 6rem)',
           { lineHeight: '0.96', letterSpacing: '-0.035em' },
         ],
         'display-lg': [
@@ -75,9 +75,11 @@ export default {
         label: ['0.6875rem', { lineHeight: '1.2', letterSpacing: '0.14em' }],
       },
       maxWidth: {
-        // ~1184px: wide enough for the grid, narrow enough that prose never
-        // runs past a comfortable measure.
-        content: '74rem',
+        // 1536px at a 16px root (1728px at the 18px root used on wide
+        // screens, see index.css). Full-bleed on laptops, still bounded on
+        // big monitors. Prose keeps its own measure (`prose`), so widening
+        // the grid never widens a paragraph.
+        content: '96rem',
         prose: '38rem',
       },
       spacing: {

@@ -79,42 +79,12 @@ export default function Hero() {
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
-
-          {/* Anchoring proof bar: lead with verifiable track-record signals above the
-              fold instead of burying them near the footer. */}
-          <dl className="mt-10 grid grid-cols-1 divide-y-2 divide-hard border-2 border-hard bg-surface shadow-nb sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
-            {profile.signals.map((signal) => (
-              <div key={signal.label} className="p-4 sm:p-5">
-                <dt className="label">{signal.label}</dt>
-                <dd className="tabular mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                  <CountUp value={signal.value} />
-                </dd>
-                <p className="mt-1 text-xs leading-snug text-faint">{signal.note}</p>
-              </div>
-            ))}
-          </dl>
-
-          <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            {profile.roles
-              .filter((role) => role.current)
-              .map((role) => (
-                <li
-                  key={role.org}
-                  className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-faint"
-                >
-                  <span className="font-bold text-ink">{role.role}</span> · {role.org}
-                </li>
-              ))}
-            <li className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-faint">
-              <span className="font-bold text-ink">Past</span> · COO, Fraylon Technologies
-            </li>
-          </ul>
         </div>
 
         {/* Identity + live snapshot console. Each item links directly to its owning page
             so curiosity converts straight into navigation. */}
         <aside
-          className="card min-w-0 animate-reveal-up shadow-nb lg:mt-2"
+          className="card min-w-0 animate-reveal-up shadow-nb max-lg:order-last lg:mt-2 lg:flex lg:flex-col lg:self-stretch"
           style={{ animationDelay: '90ms' }}
           aria-label="Current status and links"
         >
@@ -137,10 +107,10 @@ export default function Hero() {
                 className="h-12 w-12 shrink-0 border-2 border-hard object-cover"
               />
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold uppercase tracking-tight text-ink">
+                <p className="text-sm font-extrabold uppercase tracking-tight text-ink sm:truncate">
                   {profile.name}
                 </p>
-                <p className="truncate font-mono text-[0.6875rem] text-muted">
+                <p className="font-mono text-[0.6875rem] text-muted sm:truncate">
                   Co-Founder · Lumora Space
                 </p>
               </div>
@@ -168,13 +138,15 @@ export default function Hero() {
             </div>
           </div>
 
-          <ul className="flex flex-col divide-y-2 divide-line">
+          {/* On desktop the card stretches to the height of the text column and the
+              rows share the extra space, so the card never ends in a void. */}
+          <ul className="flex flex-col divide-y-2 divide-line lg:flex-1">
             {snapshot.map(({ label, item }) => (
-              <li key={label}>
+              <li key={label} className="lg:flex lg:flex-1">
                 {item.href ? (
                   <Link
                     to={item.href}
-                    className="group flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-surface-hover"
+                    className="group flex flex-1 items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-surface-hover"
                   >
                     <div className="min-w-0">
                       <span className="label block text-accent-text">[ {label} ]</span>
@@ -191,7 +163,7 @@ export default function Hero() {
                     />
                   </Link>
                 ) : (
-                  <div className="px-4 py-4">
+                  <div className="flex-1 px-4 py-4">
                     <span className="label block">[ {label} ]</span>
                     <p className="mt-1 text-sm font-bold leading-snug text-ink">{item.title}</p>
                     <p className="mt-1 line-clamp-1 text-xs text-muted">{item.detail}</p>
@@ -220,6 +192,40 @@ export default function Hero() {
             </Link>
           </div>
         </aside>
+
+        {/* Anchoring proof bar: lead with verifiable track-record signals above the
+            fold. Its own full-width row on desktop so the two columns above end
+            level; on phones it still comes straight after the CTAs. */}
+        <div className="min-w-0 animate-reveal-up lg:col-span-2" style={{ animationDelay: '140ms' }}>
+          <dl className="grid grid-cols-3 divide-x-2 divide-hard border-2 border-hard bg-surface shadow-nb">
+            {profile.signals.map((signal) => (
+              <div key={signal.label} className="min-w-0 p-3 sm:p-5 lg:p-6">
+                <dt className="label">{signal.label}</dt>
+                <dd className="tabular mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+                  <CountUp value={signal.value} />
+                </dd>
+                {/* Phones get the compact strip; the qualifying note returns from sm up. */}
+                <p className="mt-1 hidden text-xs leading-snug text-faint sm:block">{signal.note}</p>
+              </div>
+            ))}
+          </dl>
+
+          <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {profile.roles
+              .filter((role) => role.current)
+              .map((role) => (
+                <li
+                  key={role.org}
+                  className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-faint"
+                >
+                  <span className="font-bold text-ink">{role.role}</span> · {role.org}
+                </li>
+              ))}
+            <li className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-faint">
+              <span className="font-bold text-ink">Past</span> · COO, Fraylon Technologies
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   );

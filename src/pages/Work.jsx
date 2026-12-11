@@ -63,16 +63,16 @@ export default function Work() {
             jumping straight from the page h1 to h3. */}
         <h2 className="sr-only">Projects</h2>
 
-        <div className="mt-8 grid gap-6 pb-10">
+        <div className="mt-8 grid gap-6 pb-10 md:grid-cols-2 xl:grid-cols-3">
           {filtered.length ? (
             filtered.map((item, i) => (
-              <Reveal key={item.slug} delay={i * 60}>
+              <Reveal key={item.slug} delay={i * 60} className="h-full">
                 <WorkCard item={item} tone={TONES[i % TONES.length]} />
               </Reveal>
             ))
           ) : (
             <EmptyState
-              className="mt-10"
+              className="mt-10 md:col-span-full"
               label="No results"
               title={`Nothing in ${domain} yet`}
               description="That filter has no projects behind it at the moment. Try another, or view everything."

@@ -86,6 +86,28 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Large screens: grow the root size in steps so type, spacing and the
+     container (all rem) scale together, and a 1920px monitor reads like a
+     laptop at a slightly larger size instead of a small island in the
+     middle. Percentages, so a user's own default font size still applies. */
+  @media (min-width: 1536px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (min-width: 2300px) {
+    html {
+      font-size: 125%;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -130,7 +152,7 @@
 
 @layer components {
   .shell {
-    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10;
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10 2xl:px-14;
   }
 
   .section {

@@ -19,9 +19,11 @@ export default function SelectedWork() {
         action={{ label: 'All work', to: '/work' }}
       />
 
-      <div className="mt-12 grid gap-6">
+      {/* Stacked on phones and tablets; three across once each card has room
+          for its pipeline row, so wide screens are not three long bars. */}
+      <div className="mt-12 grid gap-6 xl:grid-cols-3">
         {featuredWork.map((item, i) => (
-          <Reveal key={item.slug} delay={i * 60}>
+          <Reveal key={item.slug} delay={i * 60} className="h-full">
             <WorkCard item={item} tone={TONES[i % TONES.length]} />
           </Reveal>
         ))}

@@ -25,7 +25,7 @@ export default function WhatIBuild() {
         description="These overlap on purpose. The teaching is better because of the building, and the building is clearer because it has to be explained."
       />
 
-      <div className="mt-12 grid gap-0.5 overflow-hidden border-2 border-hard bg-hard sm:grid-cols-2">
+      <div className="mt-12 grid gap-0.5 overflow-hidden border-2 border-hard bg-hard sm:grid-cols-2 xl:grid-cols-4">
         {capabilities.map((capability, i) => {
           const proof = PROOF_LINKS[capability.id];
           return (

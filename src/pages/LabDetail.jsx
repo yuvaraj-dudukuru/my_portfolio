@@ -80,7 +80,7 @@ export default function LabDetail() {
         ) : null}
       </div>
 
-      <article className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_15rem] lg:gap-16">
+      <article className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_15rem] lg:gap-16 xl:grid-cols-[1fr_20rem]">
         <Reveal className="max-w-prose border-t-2 border-hard pt-8">
           <div className="prose-body">
             {item.body.map((paragraph) => (

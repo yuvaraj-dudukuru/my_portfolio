@@ -12,11 +12,17 @@ import Seo from '../seo/Seo.jsx';
 import { courseMeta } from '../seo/routes.js';
 import { breadcrumbSchema, courseSchema } from '../seo/schema.js';
 
+// On wide screens the section label moves into its own narrow column beside
+// the text (an editorial side-label layout), so the article fills the space
+// next to the sidebar while paragraphs keep a readable measure.
 function Block({ title, children, className = '' }) {
   return (
-    <Reveal as="section" className={`border-t-2 border-hard pt-8 ${className}`}>
+    <Reveal
+      as="section"
+      className={`border-t-2 border-hard pt-8 xl:grid xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-10 ${className}`}
+    >
       <h2 className="label">{title}</h2>
-      <div className="mt-5">{children}</div>
+      <div className="mt-5 min-w-0 xl:mt-0">{children}</div>
     </Reveal>
   );
 }
@@ -68,7 +74,7 @@ export default function CourseDetail() {
         <p className="prose-body mt-5 max-w-prose text-base sm:text-lg">{course.tagline}</p>
       </div>
 
-      <div className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_20rem] lg:gap-16">
+      <div className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_20rem] lg:gap-16 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-10">
           <Block title="Overview">
             <p className="prose-body max-w-prose">{course.summary}</p>

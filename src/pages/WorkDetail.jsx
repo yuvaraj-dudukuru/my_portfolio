@@ -11,11 +11,19 @@ import Seo from '../seo/Seo.jsx';
 import { workMeta } from '../seo/routes.js';
 import { breadcrumbSchema, projectSchema } from '../seo/schema.js';
 
-function Section({ id, title, children }) {
+// On wide screens the section label moves into its own narrow column beside
+// the text (an editorial side-label layout), so the article fills the space
+// next to the sidebar while paragraphs keep a readable measure.
+function Section({ id, title, wide = false, children }) {
   return (
-    <Reveal as="section" id={id} className="scroll-mt-24 border-t-2 border-hard pt-8">
+    <Reveal
+      as="section"
+      id={id}
+      className="scroll-mt-24 border-t-2 border-hard pt-8 xl:grid xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-10"
+    >
       <h2 className="label">{title}</h2>
-      <div className="mt-5 max-w-prose">{children}</div>
+      {/* `wide` is for diagrams and image grids, which read fine past the prose measure. */}
+      <div className={`mt-5 min-w-0 xl:mt-0 ${wide ? '' : 'max-w-prose'}`}>{children}</div>
     </Reveal>
   );
 }
@@ -102,7 +110,7 @@ export default function WorkDetail() {
         </div>
       </div>
 
-      <article className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_18rem] lg:gap-16">
+      <article className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_18rem] lg:gap-16 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-10">
           {item.caseStudyStatus === 'in-progress' ? (
             <Reveal className="border-2 border-dashed border-hard bg-bg-subtle p-5">
@@ -132,7 +140,7 @@ export default function WorkDetail() {
           ) : null}
 
           {item.architecture.length ? (
-            <Section id="architecture" title="Architecture">
+            <Section id="architecture" title="Architecture" wide>
               <div className="blueprint-surface border-2 border-hard p-4 sm:p-5">
                 <p className="mb-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-faint">
                   Layer sequence ({item.architecture.length} stages)
@@ -211,7 +219,7 @@ export default function WorkDetail() {
           {/* Screenshots render automatically once real ones exist in the data;
               placeholder frames would say less than the write-up already does. */}
           {item.screenshots?.length ? (
-            <Section id="screens" title="Screens">
+            <Section id="screens" title="Screens" wide>
               <div className="grid gap-4 sm:grid-cols-2">
                 {item.screenshots.map((shot) => (
                   <figure key={shot.src}>
