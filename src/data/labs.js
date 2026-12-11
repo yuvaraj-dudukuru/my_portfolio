@@ -73,14 +73,19 @@ export const labs = [
   {
     slug: 'quantum-computing',
     index: '004',
-    title: 'Quantum computing fundamentals',
-    status: 'planned',
-    date: '',
+    title: 'Advanced quantum computing',
+    status: 'active',
+    // The earliest dated mention: the now page of 16 September 2026.
+    date: '2026-09',
     summary:
-      'Working through the fundamentals — qubits, gates, and the small set of algorithms where quantum actually wins.',
+      'Study notes on the advanced half of quantum computing: entanglement, the algorithms where quantum wins, error correction, and a live qubit on the Bloch sphere.',
+    // Renders the animated <BlochSphere> above the write-up.
+    visual: 'bloch',
     body: [
-      'Currently reading and working through exercises rather than building. When there is something worth showing — a simulated circuit, a worked comparison against the classical equivalent — it will appear here.',
-      'No demo yet, and nothing to claim expertise about.',
+      'A classical bit is 0 or 1. A qubit can sit in a superposition of both, and measuring it forces a choice, with odds set by the state. The figure above is the standard picture of a single qubit, the Bloch sphere: |0⟩ at the top, |1⟩ at the bottom, every other point a superposition. Spinning around the vertical axis changes only the phase; tilting towards a pole changes the odds, which the bars track.',
+      'Superposition on its own is not the advantage. Quantum algorithms are arranged so that the amplitudes of wrong answers cancel and right ones reinforce, which is interference, and entangled qubits share a state that cannot be described one qubit at a time. That combination is what gives Grover’s search its square-root speed-up and lets Shor’s algorithm factor large numbers, which is why RSA would not survive a large enough fault-tolerant machine.',
+      'No such machine exists yet. Today’s qubits are noisy: they lose their state quickly and every gate adds error. So the advanced material is mostly about working within that: variational algorithms such as VQE and QAOA, which pair a short quantum circuit with a classical optimiser, and error-correcting codes such as the surface code, which spread one reliable logical qubit across many physical ones.',
+      'These are study notes, not a product. The figure is one ideal, noise-free qubit drawn in the browser. A worked circuit and a comparison against the classical equivalent will go here when they are worth showing.',
     ],
     tech: [],
     links: { demo: '', source: '' },

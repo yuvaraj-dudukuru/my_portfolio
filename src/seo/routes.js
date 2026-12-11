@@ -46,7 +46,7 @@ export const pageMeta = {
     path: '/learn',
     title: 'Learn',
     description:
-      'Project-based courses and learning paths in Python, AI and data science, and web development. Live online cohorts and 1:1 mentoring.',
+      'Courses in Python, AI/ML and web development, plus Java full stack with Spring Boot, C, C++ and JavaScript. Live online cohorts and 1:1 mentoring.',
     priority: 0.9,
   },
   writing: {

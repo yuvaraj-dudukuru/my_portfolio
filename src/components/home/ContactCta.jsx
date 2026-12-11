@@ -22,7 +22,7 @@ const routes = [
     icon: GraduationCap,
     label: 'Learn with me',
     description:
-      'Live cohorts in Python, AI and data science, and web development, plus 1:1 mentoring.',
+      'Live cohorts in Python, AI and data science, and web development; Java full stack, Spring Boot, C, C++ and JavaScript; and 1:1 mentoring.',
     action: 'See courses',
   },
 ];

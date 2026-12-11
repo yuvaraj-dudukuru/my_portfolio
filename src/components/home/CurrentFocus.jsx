@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom';
 import { now } from '../../data/now.js';
+import BlochSphere from '../ui/BlochSphere.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import SectionHeader from '../ui/SectionHeader.jsx';
+import TechLogos from '../ui/TechLogos.jsx';
 
 const updated = new Date(now.updatedAt).toLocaleDateString('en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
+
+const ITEM = 'text-sm font-medium leading-snug text-ink';
+const LINK = `${ITEM} transition-colors hover:text-accent-text`;
 
 export default function CurrentFocus({ index = '05' }) {
   return (
@@ -28,19 +33,22 @@ export default function CurrentFocus({ index = '05' }) {
             <ul className="mt-4 flex flex-col gap-4">
               {section.items.map((item) => (
                 <li key={item.title}>
-                  {item.href ? (
-                    <Link
-                      to={item.href}
-                      className="text-sm font-medium leading-snug text-ink transition-colors hover:text-accent-text"
-                    >
+                  {item.href.startsWith('http') ? (
+                    <a href={item.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                      {item.title}
+                    </a>
+                  ) : item.href ? (
+                    <Link to={item.href} className={LINK}>
                       {item.title}
                     </Link>
                   ) : (
-                    <span className="text-sm font-medium leading-snug text-ink">{item.title}</span>
+                    <span className={ITEM}>{item.title}</span>
                   )}
                 </li>
               ))}
             </ul>
+            {section.id === 'learning' ? <BlochSphere className="mt-6 max-w-44" /> : null}
+            {section.id === 'teaching' ? <TechLogos className="mt-6" /> : null}
           </Reveal>
         ))}
       </div>

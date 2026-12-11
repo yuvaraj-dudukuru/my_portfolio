@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import BlochSphere from '../components/ui/BlochSphere.jsx';
 import Breadcrumbs from '../components/ui/Breadcrumbs.jsx';
 import Button from '../components/ui/Button.jsx';
 import MetaList from '../components/ui/MetaList.jsx';
@@ -82,6 +83,7 @@ export default function LabDetail() {
 
       <article className="shell grid gap-12 pb-10 lg:grid-cols-[1fr_15rem] lg:gap-16 xl:grid-cols-[1fr_20rem]">
         <Reveal className="max-w-prose border-t-2 border-hard pt-8">
+          {item.visual === 'bloch' ? <BlochSphere className="mb-10 max-w-72" /> : null}
           <div className="prose-body">
             {item.body.map((paragraph) => (
               <p key={paragraph.slice(0, 28)}>{paragraph}</p>
