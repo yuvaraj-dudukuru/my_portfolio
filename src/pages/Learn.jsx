@@ -7,6 +7,7 @@ import PageHeader from '../components/ui/PageHeader.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import SectionHeader from '../components/ui/SectionHeader.jsx';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
+import TechLogos from '../components/ui/TechLogos.jsx';
 import WhatsAppLink from '../components/ui/WhatsAppLink.jsx';
 import { courseFaq, courses, getCourse, mentoring, paths } from '../data/courses.js';
 import { profile } from '../data/profile.js';
@@ -90,7 +91,7 @@ export default function Learn() {
       <PageHeader
         label="Learn"
         title="Learn to build the things on the rest of this site"
-        lede="Live, online, project-based programmes in Python, AI and data science, and web development — taught by someone who is still shipping production code, not reciting a syllabus."
+        lede="Live, online, project-based programmes in Python, AI and data science, and web development, with Java, Spring Boot, C, C++ and JavaScript taught too — by someone who is still shipping production code, not reciting a syllabus."
         meta={
           <>
             <span className="font-mono text-[0.6875rem] text-faint">
@@ -178,6 +179,23 @@ export default function Learn() {
             </Reveal>
           ))}
         </div>
+
+        <Reveal
+          id="languages"
+          className="mt-8 scroll-mt-24 border-2 border-hard bg-bg-subtle p-5 sm:p-6"
+        >
+          <p className="label text-ink">Languages taught</p>
+          <p className="prose-body mt-3 max-w-prose text-sm">
+            The courses above cover Python, AI/ML and web development. Java, full-stack Java with
+            Spring Boot, C, C++ and JavaScript are taught too. They have no course pages yet, so ask
+            and you will get the current syllabus and dates.
+          </p>
+          <TechLogos names className="mt-5" />
+          <Button to="/contact" size="sm" variant="secondary" className="mt-6">
+            Ask about a syllabus
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        </Reveal>
       </section>
 
       <section className="section shell" aria-labelledby="paths-title">

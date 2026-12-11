@@ -44,27 +44,34 @@ export default function Now() {
             <h2 className="label border-b-2 border-hard pb-4">{section.label}</h2>
 
             <ul className="mt-6 flex flex-col gap-6">
-              {section.items.map((item) => (
-                <li key={item.title} className="grid gap-2 sm:grid-cols-[14rem_1fr] sm:gap-8">
-                  <h3 className="text-sm font-medium leading-snug text-ink">
-                    {item.href ? (
-                      <Link
-                        to={item.href}
-                        className="group inline-flex items-start gap-1.5 rounded transition-colors hover:text-accent-text"
-                      >
-                        {item.title}
-                        <ArrowUpRight
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    ) : (
-                      item.title
-                    )}
-                  </h3>
-                  <p className="prose-body max-w-prose text-[0.9375rem]">{item.detail}</p>
-                </li>
-              ))}
+              {section.items.map((item) => {
+                const external = item.href.startsWith('http');
+                const Anchor = external ? 'a' : Link;
+                const target = external
+                  ? { href: item.href, target: '_blank', rel: 'noopener noreferrer' }
+                  : { to: item.href };
+                return (
+                  <li key={item.title} className="grid gap-2 sm:grid-cols-[14rem_1fr] sm:gap-8">
+                    <h3 className="text-sm font-medium leading-snug text-ink">
+                      {item.href ? (
+                        <Anchor
+                          {...target}
+                          className="group inline-flex items-start gap-1.5 rounded transition-colors hover:text-accent-text"
+                        >
+                          {item.title}
+                          <ArrowUpRight
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </Anchor>
+                      ) : (
+                        item.title
+                      )}
+                    </h3>
+                    <p className="prose-body max-w-prose text-[0.9375rem]">{item.detail}</p>
+                  </li>
+                );
+              })}
             </ul>
           </Reveal>
         ))}

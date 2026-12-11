@@ -38,7 +38,24 @@ export default function RouteManager() {
     // The title is set by <Seo> inside the (possibly lazily loaded) page, so
     // read it a tick later rather than announcing the previous page's name.
     const timer = setTimeout(() => setAnnouncement(document.title), 120);
-    return () => clearTimeout(timer);
+
+    // A lazily loaded page renders after this effect, so a link like
+    // /learn#languages finds no target above. Watch for it for a few seconds.
+    let frame;
+    if (hash) {
+      const deadline = performance.now() + 3000;
+      const seek = () => {
+        const target = document.getElementById(hash.slice(1));
+        if (target) target.scrollIntoView({ block: 'start' });
+        else if (performance.now() < deadline) frame = requestAnimationFrame(seek);
+      };
+      frame = requestAnimationFrame(seek);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
   }, [pathname, hash]);
 
   return (

@@ -223,4 +223,55 @@ export function getWork(slug) {
 
 export const featuredWork = work.filter((item) => item.featured);
 
+// Public repositories linked rather than written up: the five best-documented
+// ones that are not forks, private, or already on this site. Summaries and
+// stacks come from each repo's README and package files, not from memory.
+export const githubRepos = [
+  {
+    title: 'RAG API with MLflow evaluation',
+    name: 'ragscore',
+    summary:
+      'Upload PDFs or text and ask questions about them. Every query is logged to MLflow with operational metrics and LLM-as-judge quality scores, and the whole stack runs offline on local models.',
+    stack: ['Python', 'FastAPI', 'LangChain', 'Chroma', 'Ollama', 'MLflow'],
+    repo: 'https://github.com/yuvaraj-dudukuru/ragscore',
+    demo: '',
+  },
+  {
+    title: 'AI resume parser and scorer',
+    name: 'resume_analyser',
+    summary:
+      'Parses PDF and Word resumes, scores them with an LLM (OpenAI or Gemini), sorts candidates into categories and drafts personalised emails.',
+    stack: ['Python', 'Streamlit', 'OpenAI', 'Gemini', 'Plotly'],
+    repo: 'https://github.com/yuvaraj-dudukuru/resume_analyser',
+    demo: '',
+  },
+  {
+    title: 'QR menu and ordering',
+    name: 'qr-menu',
+    summary:
+      'A digital restaurant menu with a QR code per table, menus the owner can update live, and checkout through Razorpay.',
+    stack: ['Next.js', 'TypeScript', 'MongoDB', 'Redux Toolkit', 'Razorpay'],
+    repo: 'https://github.com/yuvaraj-dudukuru/qr-menu',
+    demo: 'https://qr-menu-plum-mu.vercel.app',
+  },
+  {
+    title: 'College management system',
+    name: 'College-Management-System-project',
+    summary:
+      'A MERN semester project with admin, teacher and student portals for classes, subjects, attendance, marks and notices.',
+    stack: ['MongoDB', 'Express', 'React', 'Node.js', 'Redux Toolkit'],
+    repo: 'https://github.com/yuvaraj-dudukuru/College-Management-System-project',
+    demo: 'https://college-management-system-project.vercel.app',
+  },
+  {
+    title: 'Airline reservation system',
+    name: 'AIRLINE-RESERVATION-SYSTEM',
+    summary:
+      'Customer and admin portals for searching flights, booking seats and managing reservations. A B.Tech mini project built on Vipul Singh’s open-source base; all flights and bookings are demo data.',
+    stack: ['Java 17', 'Spring Boot', 'Thymeleaf', 'MySQL'],
+    repo: 'https://github.com/yuvaraj-dudukuru/AIRLINE-RESERVATION-SYSTEM',
+    demo: '',
+  },
+];
+
 export default work;

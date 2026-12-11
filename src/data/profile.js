@@ -29,7 +29,7 @@ export const profile = {
   // Short, checkable answer to "what does he actually do".
   summary: [
     'I work across AI and data science engineering, full-stack product development, and technical education. Most of what I build starts as a problem I have run into myself, and ends as something other people can use.',
-    'Alongside building, I teach. I run structured, project-based programmes in Python, AI/ML and web development, because explaining a system is the fastest way to find out whether you actually understand it.',
+    'Alongside building, I teach. I run structured, project-based programmes in Python, AI/ML and web development, and teach Java full stack with Spring Boot, C, C++ and JavaScript, because explaining a system is the fastest way to find out whether you actually understand it.',
   ],
 
   roles: [

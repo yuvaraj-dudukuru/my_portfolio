@@ -248,6 +248,20 @@ export const paths = [
   },
 ];
 
+// Languages and frameworks taught, for the logo strips (logos in public/logos).
+// Only Python, AI/ML and web development have course pages above; the others
+// are taught too but have no published syllabus yet, so do not invent one.
+export const teachingStack = [
+  { name: 'Python', logo: '/logos/python.svg' },
+  { name: 'Java', logo: '/logos/java.svg' },
+  { name: 'Spring Boot', logo: '/logos/spring.svg' },
+  { name: 'JavaScript', logo: '/logos/javascript.svg' },
+  { name: 'React', logo: '/logos/react.svg' },
+  { name: 'HTML & CSS', logo: '/logos/html5.svg' },
+  { name: 'C', logo: '/logos/c.svg' },
+  { name: 'C++', logo: '/logos/cplusplus.svg' },
+];
+
 // Answers here are either published facts or an honest "ask me". No invented
 // refund, recording or guarantee policies.
 export const courseFaq = [

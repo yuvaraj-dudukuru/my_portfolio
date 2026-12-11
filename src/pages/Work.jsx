@@ -1,9 +1,14 @@
+import { ArrowUpRight, Github } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import WorkCard from '../components/cards/WorkCard.jsx';
+import Button from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import { work, workDomains } from '../data/work.js';
+import SectionHeader from '../components/ui/SectionHeader.jsx';
+import Tag from '../components/ui/Tag.jsx';
+import { profile } from '../data/profile.js';
+import { githubRepos, work, workDomains } from '../data/work.js';
 
 const TONES = ['accent', 'cyan', 'plain'];
 import Seo from '../seo/Seo.jsx';
@@ -80,6 +85,61 @@ export default function Work() {
           )}
         </div>
       </div>
+
+      <section className="section shell" aria-labelledby="github-repos">
+        <SectionHeader
+          id="github-repos"
+          label="More on GitHub"
+          title="Smaller builds, linked rather than written up"
+          description="Five public repositories without a case study, picked because each is documented well enough to stand on its own. Descriptions and stacks come from their READMEs."
+          className="border-t-2 border-hard pt-10"
+        />
+
+        <ul className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {githubRepos.map((repo, i) => (
+            <Reveal
+              key={repo.repo}
+              as="li"
+              delay={i * 60}
+              className="flex flex-col border-2 border-hard bg-surface p-6 shadow-nb-sm"
+            >
+              <h3 className="text-lg font-bold leading-snug text-ink">{repo.title}</h3>
+              <p className="mt-1 break-all font-mono text-[0.6875rem] text-faint">{repo.name}</p>
+              <p className="prose-body mt-4 text-sm">{repo.summary}</p>
+              <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Stack">
+                {repo.stack.map((tech) => (
+                  <li key={tech}>
+                    <Tag>{tech}</Tag>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                <Button href={repo.repo} target="_blank" rel="noopener noreferrer" variant="secondary" size="sm">
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  Source
+                </Button>
+                {repo.demo ? (
+                  <Button href={repo.demo} target="_blank" rel="noopener noreferrer" size="sm">
+                    Live demo
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+
+        <Button
+          href={profile.socials.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="secondary"
+          className="mt-8"
+        >
+          Everything on GitHub
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </section>
     </>
   );
 }
