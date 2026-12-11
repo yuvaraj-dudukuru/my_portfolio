@@ -189,3 +189,64 @@ html.intro-open #main * {
 ::view-transition-new(root) {
   z-index: 2;
 }
+
+/* Pipeline trace: on hover or keyboard focus, the architecture nodes of a
+   work card fill in order, left to right, like a request moving through the
+   system. Purely colour; the stagger comes from per-node --i. Under reduced
+   motion the global rule collapses it to an instant fill. */
+.pipeline-node {
+  transition:
+    background-color 0.16s linear,
+    color 0.16s linear;
+  transition-delay: 0ms;
+}
+
+.group:hover .pipeline-node,
+.group:focus-within .pipeline-node {
+  background-color: rgb(var(--c-accent));
+  color: rgb(var(--c-accent-ink));
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* The highlight box around "Engineer" lands with a hard "stamp": slightly
+   large with no shadow, then settles into its offset shadow while the
+   SplitText letters rise inside it. Held by html.intro-open like every other
+   entrance, so it plays as the curtain lifts. */
+.stamp-in {
+  animation: stamp-in 0.42s cubic-bezier(0.8, 0, 0.2, 1) 0.28s both;
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.08) rotate(-1.5deg);
+    box-shadow: 0 0 0 0 rgb(var(--c-shadow));
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.98) rotate(0deg);
+    box-shadow: 0 0 0 0 rgb(var(--c-shadow));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 6px 6px 0 0 rgb(var(--c-shadow));
+  }
+}
+
+/* The same physical model for buttons and any other pressable element. */
+.nb-press {
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.14s linear,
+    color 0.14s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The stamp ends on its shadow; without motion it should simply be there. */
+  .stamp-in {
+    animation: none !important;
+    box-shadow: 6px 6px 0 0 rgb(var(--c-shadow));
+  }
+}

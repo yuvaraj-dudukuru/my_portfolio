@@ -172,13 +172,20 @@
     box-shadow: 2px 2px 0 0 rgb(var(--c-shadow));
   }
 
-  /* The same physical model for buttons and any other pressable element. */
-  .nb-press {
-    transition:
-      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-      box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-      background-color 0.14s linear,
-      color 0.14s linear;
+  /* Keyboard parity with hover: when a card's stretched title link has focus,
+     the whole card (its real hit area) lifts and takes the ring. */
+  @supports selector(:has(*)) {
+    .card-interactive:has(.stretched:focus-visible) {
+      outline: 3px solid rgb(var(--c-text));
+      outline-offset: 4px;
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 0 rgb(var(--c-shadow));
+      background-color: rgb(var(--c-surface-hover));
+    }
+
+    .card-interactive .stretched:focus-visible {
+      outline: none;
+    }
   }
 
   .nb-press:hover:not(:disabled) {
@@ -359,7 +366,8 @@
 
   .nb-press:hover:not(:disabled),
   .nb-press-sm:hover:not(:disabled),
-  .card-interactive:hover {
+  .card-interactive:hover,
+  .card-interactive:has(.stretched:focus-visible) {
     transform: none;
   }
 }
