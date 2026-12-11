@@ -99,7 +99,7 @@ export default {
       },
       keyframes: {
         'reveal-up': {
-          from: { opacity: '0', transform: 'translate3d(0, 14px, 0)' },
+          from: { opacity: '0', transform: 'translate3d(0, 26px, 0) scale(0.985)' },
           to: { opacity: '1', transform: 'none' },
         },
         'sheet-in': {
@@ -112,7 +112,7 @@ export default {
         },
       },
       animation: {
-        'reveal-up': 'reveal-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'reveal-up': 'reveal-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both',
         'sheet-in': 'sheet-in 0.16s cubic-bezier(0.8, 0, 0.2, 1) both',
         blink: 'blink 1.4s steps(1, end) infinite',
       },

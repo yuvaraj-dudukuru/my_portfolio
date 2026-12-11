@@ -3,12 +3,28 @@ import { Link } from 'react-router-dom';
 import { now } from '../../data/now.js';
 import { profile } from '../../data/profile.js';
 import Button from '../ui/Button.jsx';
+import SplitText from '../ui/SplitText.jsx';
 
 // One current item per strand, read straight from /now so the hero cannot drift
 // out of date independently of the page that owns that information.
 const snapshot = now.sections
   .filter((section) => section.id !== 'exploring')
   .map((section) => ({ label: section.label, item: section.items[0] }));
+
+// "100+" counts up to 100 and keeps the "+". The number itself is drawn by CSS
+// (.count-up), so screen readers get the real value from the sr-only copy.
+function CountUp({ value }) {
+  const match = /^(\d+)(.*)$/.exec(value);
+  if (!match) return value;
+  return (
+    <>
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true" className="count-up" style={{ '--count': match[1] }}>
+        {match[2]}
+      </span>
+    </>
+  );
+}
 
 export default function Hero() {
   return (
@@ -30,10 +46,10 @@ export default function Hero() {
             id="hero-title"
             className="mt-6 text-display-xl font-extrabold uppercase tracking-tight text-ink"
           >
-            AI &amp; Data Science
+            <SplitText text="AI & Data Science" />
             <br />
             <span className="mt-1.5 inline-block border-2 border-hard bg-accent px-3.5 text-accent-ink shadow-nb">
-              Engineer
+              <SplitText text="Engineer" start={14} />
             </span>
           </h1>
 
@@ -71,7 +87,7 @@ export default function Hero() {
               <div key={signal.label} className="p-4 sm:p-5">
                 <dt className="label">{signal.label}</dt>
                 <dd className="tabular mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                  {signal.value}
+                  <CountUp value={signal.value} />
                 </dd>
                 <p className="mt-1 text-xs leading-snug text-faint">{signal.note}</p>
               </div>

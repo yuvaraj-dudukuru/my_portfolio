@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { navLinks } from '../../data/navigation.js';
 import { profile } from '../../data/profile.js';
@@ -11,6 +11,10 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 
 const DETAIL_PREFIXES = ['/work/', '/learn/', '/labs/', '/writing/'];
 
+// Layout effect in the browser (measure before paint), plain effect on the
+// server render used by the smoke test.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -18,6 +22,9 @@ export default function Header() {
   const { pathname } = useLocation();
   const panelRef = useRef(null);
   const triggerRef = useRef(null);
+  const navRef = useRef(null);
+  const prevPillLeft = useRef(null);
+  const [pill, setPill] = useState(null);
   const showReadingBar = DETAIL_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   // Track scroll elevation and detail-route reading progress (Figure/Ground + Zeigarnik).
@@ -42,6 +49,37 @@ export default function Header() {
       window.removeEventListener('resize', updateScroll);
     };
   }, [showReadingBar, pathname]);
+
+  // The active-route block slides between links instead of jumping. Measured
+  // from the link NavLink marks aria-current; re-measured on resize (fonts
+  // loading, breakpoint changes) without animating.
+  useIsoLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const place = (animate) => {
+      const link = nav.querySelector('a[aria-current="page"]');
+      if (!link || !link.offsetWidth) {
+        prevPillLeft.current = null;
+        setPill(null);
+        return;
+      }
+      const left = link.offsetLeft;
+      const right = nav.clientWidth - left - link.offsetWidth;
+      const dir = animate && prevPillLeft.current !== null ? Math.sign(left - prevPillLeft.current) : 0;
+      prevPillLeft.current = left;
+      setPill({ left, right, dir });
+    };
+    place(true);
+    // Skip the observer's initial call: re-placing with dir 0 would drop the
+    // transition class and cancel the slide that place(true) just started.
+    let initial = true;
+    const observer = new ResizeObserver(() => {
+      if (initial) initial = false;
+      else place(false);
+    });
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   // Close the sheet on navigation.
   useEffect(() => setOpen(false), [pathname]);
@@ -86,12 +124,13 @@ export default function Header() {
 
   // The active route is a filled block, not a tinted label: "where am I" should
   // be readable at a glance and without relying on colour alone (it is also the
-  // only item with a solid border).
+  // only item with a solid border). The block itself is the sliding pill; the
+  // link keeps the fill only until the pill has been measured.
   const linkClass = ({ isActive }) =>
     [
-      'inline-flex h-9 items-center border-2 px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] transition-colors duration-150',
+      'relative z-[1] inline-flex h-9 items-center border-2 px-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.12em] transition-colors duration-300',
       isActive
-        ? 'border-hard bg-accent text-accent-ink'
+        ? `text-accent-ink ${pill ? 'border-transparent' : 'border-hard bg-accent'}`
         : 'border-transparent text-ink hover:border-hard hover:bg-surface',
     ].join(' ');
 
@@ -127,7 +166,16 @@ export default function Header() {
           )}
         </NavLink>
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul ref={navRef} className="relative hidden items-center gap-1 lg:flex">
+          {pill ? (
+            <li
+              aria-hidden="true"
+              className={`nav-pill border-2 border-hard bg-accent shadow-nb-sm ${
+                pill.dir > 0 ? 'to-right' : pill.dir < 0 ? 'to-left' : ''
+              }`}
+              style={{ left: pill.left, right: pill.right }}
+            />
+          ) : null}
           {navLinks.map((link) => (
             <li key={link.id}>
               <NavLink to={link.to} className={linkClass}>
@@ -171,7 +219,11 @@ export default function Header() {
           <div className="shell flex min-h-full flex-col py-6">
             <ul className="flex flex-col gap-3">
               {navLinks.map((link, i) => (
-                <li key={link.id}>
+                <li
+                  key={link.id}
+                  className="animate-reveal-up"
+                  style={{ animationDelay: `${60 + i * 40}ms` }}
+                >
                   <NavLink
                     to={link.to}
                     className={({ isActive }) =>

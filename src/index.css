@@ -156,8 +156,8 @@
   .card-interactive {
     @apply card shadow-nb;
     transition:
-      transform 0.14s cubic-bezier(0.8, 0, 0.2, 1),
-      box-shadow 0.14s cubic-bezier(0.8, 0, 0.2, 1),
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       background-color 0.14s linear;
   }
 
@@ -175,8 +175,8 @@
   /* The same physical model for buttons and any other pressable element. */
   .nb-press {
     transition:
-      transform 0.14s cubic-bezier(0.8, 0, 0.2, 1),
-      box-shadow 0.14s cubic-bezier(0.8, 0, 0.2, 1),
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       background-color 0.14s linear,
       color 0.14s linear;
   }
@@ -194,8 +194,8 @@
   /* Proportionate tactile press for compact chips and filter pills. */
   .nb-press-sm {
     transition:
-      transform 0.14s cubic-bezier(0.8, 0, 0.2, 1),
-      box-shadow 0.14s cubic-bezier(0.8, 0, 0.2, 1),
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       background-color 0.14s linear,
       color 0.14s linear;
   }
@@ -315,12 +315,14 @@
 @layer utilities {
   /* Scroll-triggered reveal. Elements start hidden only when JS + motion are
      both available, so no-JS and reduced-motion users always see content. */
+  /* Timing and travel follow the Talmo card entrance: a long expo-out rise
+     with a slight scale, so blocks settle rather than pop. */
   .reveal {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 26px, 0) scale(0.985);
     transition:
-      opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
     transition-delay: var(--reveal-delay, 0ms);
     will-change: opacity, transform;
   }
@@ -344,7 +346,9 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 
