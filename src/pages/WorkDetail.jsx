@@ -84,7 +84,8 @@ function Block({ block }) {
     case 'images':
       return (
         <figure>
-          <div className="grid gap-4 sm:grid-cols-2">
+          {/* A lone image takes the full column; a set sits side by side. */}
+          <div className={`grid gap-4 ${block.items.length > 1 ? 'sm:grid-cols-2' : ''}`}>
             {block.items.map((img) => (
               <img
                 key={img.src}
@@ -94,6 +95,8 @@ function Block({ block }) {
                 height={img.height}
                 loading="lazy"
                 decoding="async"
+                // Never stretch a small source past its own pixels.
+                style={{ maxWidth: img.width }}
                 className="w-full border-2 border-hard"
               />
             ))}
@@ -139,7 +142,6 @@ export default function WorkDetail() {
   const next = work[(position + 1) % work.length];
   const repo = item.links.github;
   const live = item.links.live;
-  const original = item.links.original;
   const isStudy = item.kind === 'study';
 
   const jumpSections = item.sections
@@ -191,18 +193,6 @@ export default function WorkDetail() {
           {live ? (
             <Button href={live} target="_blank" rel="noopener noreferrer" size="md">
               {isStudy ? 'Visit the site' : 'Live demo'}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          ) : null}
-          {original ? (
-            <Button
-              href={original}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-              size="md"
-            >
-              Original case study
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           ) : null}
