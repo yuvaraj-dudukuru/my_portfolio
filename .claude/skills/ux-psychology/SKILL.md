@@ -1,7 +1,3 @@
----
-name: ux-psychology
-description: "Behavioral psychology advisory layer for web UI/UX design decisions (65 NN/g, Kahneman, Norman, and Cialdini principles across 11 categories). Use when designing, reviewing, or improving landing pages, conversion flows, courses, onboarding, navigation, dashboards, and contact forms to align UI with ethical consumer psychology."
----
 # UX Psychology Skill
 
 > Advisory layer for web design decisions. Surfaces relevant behavioral psychology principles during page and component design. This is a **weighted input** — it informs decisions, it does not override aesthetic judgment, brand identity, or creative direction.

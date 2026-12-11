@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn.js';
+import SplitText from './SplitText.jsx';
 
 /**
  * Header for a top-level route. Every page opens the same way — bracketed mono
@@ -14,7 +15,7 @@ export default function PageHeader({ label, title, lede, meta, actions, classNam
         </p>
       ) : null}
       <h1 className="mt-6 max-w-4xl text-display-lg font-extrabold uppercase tracking-tight text-ink">
-        {title}
+        <SplitText text={title} />
       </h1>
       {lede ? <p className="prose-body mt-5 max-w-prose text-base sm:text-lg">{lede}</p> : null}
 

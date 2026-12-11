@@ -1,31 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { profile } from '../data/profile.js';
 
 const STORAGE_KEY = 'yuvarajdevs_intro_seen';
+const LINES = ['Build.', 'Learn.', 'Explore.'];
 
-// Panel slide (620ms) + its 100ms delay. Kept in step with .intro-panel in
-// index.css; if that transition changes, change this.
-const EXIT_MS = 760;
+// Timeline ported from design/opening (GSAP fadeOut), as CSS transitions in
+// index.css (.intro-*). If those durations change, change these:
+//   0.0s  button lifts out, lines drop out of their masks (1s)
+//   1.0s  accent wipe sweeps up the screen (2s)
+//   1.4s  cyan wipe follows (2s)
+//   2.0s  the stage itself lifts away (2s)
+const REVEAL_MS = 2400; // second wipe fully covers: start the page's own entrance
+const EXIT_MS = 4000; // stage is off-screen: unmount
 
-function prefersReducedMotion() {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  );
-}
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Has this browser session already seen the intro?
  *
  * sessionStorage, not localStorage: once per session is memorable, once per
  * device forever means the owner never sees their own front door again.
- * Storage can throw in private mode, in which case we simply do not show it —
- * failing closed is better than showing a curtain that cannot be dismissed
- * consistently.
+ * Storage can throw in private mode, in which case we simply do not show it.
+ * It never renders on a deep link — landing on /work from a search result
+ * should not be interrupted by a front door.
  */
 export function shouldShowIntro(pathname) {
-  if (typeof window === 'undefined') return false;
-  if (pathname !== '/') return false;
+  if (typeof window === 'undefined' || pathname !== '/') return false;
   try {
     return window.sessionStorage.getItem(STORAGE_KEY) !== '1';
   } catch {
@@ -37,52 +37,66 @@ function markSeen() {
   try {
     window.sessionStorage.setItem(STORAGE_KEY, '1');
   } catch {
-    /* storage blocked — the intro just shows again next navigation */
+    /* storage blocked — the intro just shows again next visit */
   }
 }
 
 /**
- * Full-screen opening curtain: two hard-edged panels that split apart when the
- * visitor presses ENTER.
+ * Full-screen opening: three lines rise out of masks one after another, then
+ * ENTER sends two colour wipes up the screen and lifts the stage away.
  *
- * Constraints it has to satisfy:
- *  - It is a real <button>, so Enter and Space work for free.
- *  - Escape dismisses it, and focus is trapped while it is up, so nobody is
- *    stuck behind it.
- *  - prefers-reduced-motion removes the choreography entirely (no panels, no
- *    scale) rather than just shortening it.
- *  - It never renders on a deep link — landing on /work from a search result
- *    should not be interrupted by a front door.
- *  - It is client-only and outside the prerendered HTML, so crawlers and the
- *    no-JS fallback never see it.
+ * While it is up, html.intro-open pauses every entrance animation inside
+ * #main, so the hero plays its own entrance as it is uncovered rather than
+ * behind the curtain. Escape / "Skip intro" leave immediately, focus is
+ * trapped while it is up, and reduced motion skips the choreography.
  */
-export default function IntroCurtain({ onExitStart, onDone }) {
-  const [exiting, setExiting] = useState(false);
+export default function IntroCurtain({ onDone }) {
+  // idle -> in (lines rise) -> out (exit timeline)
+  const [phase, setPhase] = useState('idle');
   const enterRef = useRef(null);
-  const timerRef = useRef(null);
+  const timers = useRef([]);
 
   useEffect(() => {
+    const root = document.documentElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    root.classList.add('intro-open');
     enterRef.current?.focus();
+
+    // Two frames so the masked start position paints before the lines rise.
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => setPhase((p) => (p === 'idle' ? 'in' : p)));
+    });
+
     return () => {
+      cancelAnimationFrame(raf);
+      timers.current.forEach(clearTimeout);
       document.body.style.overflow = previousOverflow;
-      clearTimeout(timerRef.current);
+      root.classList.remove('intro-open');
     };
   }, []);
 
-  const dismiss = (immediate = false) => {
-    if (exiting) return;
-    markSeen();
-    setExiting(true);
-    onExitStart?.();
+  const finish = () => {
+    onDone?.();
+    // Hand focus to the page rather than dropping it on <body>.
+    document.getElementById('main')?.focus({ preventScroll: true });
+  };
 
-    const duration = immediate || prefersReducedMotion() ? 0 : EXIT_MS;
-    timerRef.current = setTimeout(() => {
-      onDone?.();
-      // Hand focus to the page rather than dropping it on <body>.
-      document.getElementById('main')?.focus({ preventScroll: true });
-    }, duration);
+  const dismiss = (immediate = false) => {
+    if (phase === 'out') return;
+    markSeen();
+
+    if (immediate || prefersReducedMotion()) {
+      finish();
+      return;
+    }
+
+    setPhase('out');
+    document.body.style.overflow = '';
+    timers.current.push(
+      setTimeout(() => document.documentElement.classList.remove('intro-open'), REVEAL_MS),
+      setTimeout(finish, EXIT_MS),
+    );
   };
 
   // Escape is the universal "let me out"; Tab is trapped between the two
@@ -93,9 +107,7 @@ export default function IntroCurtain({ onExitStart, onDone }) {
       dismiss(true);
     }
     if (event.key === 'Tab') {
-      const nodes = Array.from(
-        event.currentTarget.querySelectorAll('button:not([disabled])'),
-      );
+      const nodes = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
       if (nodes.length < 2) return;
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
@@ -115,62 +127,50 @@ export default function IntroCurtain({ onExitStart, onDone }) {
       aria-modal="true"
       aria-labelledby="intro-title"
       onKeyDown={onKeyDown}
-      className="fixed inset-0 z-[100]"
+      data-phase={phase}
+      className="intro fixed inset-0 z-[100] overflow-hidden"
     >
-      {/* Two panels, each covering half the width, that slide in opposite
-          directions. Split vertically so the reveal reads as one hard cut. */}
-      <div
-        aria-hidden="true"
-        data-exiting={exiting}
-        className="intro-panel intro-panel-left absolute inset-y-0 left-0 w-1/2 bg-bg"
-      />
-      <div
-        aria-hidden="true"
-        data-exiting={exiting}
-        className="intro-panel intro-panel-right absolute inset-y-0 right-0 w-1/2 bg-bg"
-      />
-
-      <div
-        data-exiting={exiting}
-        className="intro-content absolute inset-0 flex flex-col items-center justify-center px-5 text-center"
-      >
-        <p className="label">[ yuvarajdevs.tech ]</p>
+      <div className="intro-stage absolute inset-0 flex flex-col items-center justify-center bg-bg px-5 text-center">
+        <p className="intro-fade label">[ yuvarajdevs.tech ]</p>
 
         <h2
           id="intro-title"
-          className="mt-6 text-display-lg font-extrabold uppercase leading-[0.95] tracking-tight text-ink"
+          className="mt-6 text-display-lg font-extrabold uppercase leading-[1.05] tracking-tight text-ink"
         >
-          Build.
-          <br />
-          Learn.
-          <br />
-          <span className="text-accent-text">Explore.</span>
+          {LINES.map((line, i) => (
+            <span key={line} className="intro-mask block overflow-hidden">
+              <span
+                className={`intro-line inline-block ${i === LINES.length - 1 ? 'text-accent-text' : ''}`}
+                style={{ '--i': i }}
+              >
+                {line}
+              </span>
+            </span>
+          ))}
         </h2>
 
-        <p className="mt-6 max-w-xs text-sm font-medium text-muted sm:max-w-sm sm:text-base">
-          {profile.positioning}
-        </p>
+        <div className="intro-fade mt-10 flex flex-col items-center">
+          <button
+            ref={enterRef}
+            type="button"
+            onClick={() => dismiss()}
+            className="intro-btn relative isolate inline-flex h-14 min-w-[13rem] cursor-crosshair items-center justify-center overflow-hidden border-2 border-hard px-8 font-mono text-xs font-extrabold uppercase tracking-[0.5em] text-ink"
+          >
+            Enter
+          </button>
 
-        <button
-          ref={enterRef}
-          type="button"
-          onClick={() => dismiss()}
-          className="nb-press mt-10 inline-flex h-14 min-w-[13rem] cursor-pointer items-center justify-center gap-3 border-2 border-hard bg-accent px-8 text-base font-extrabold uppercase tracking-[0.14em] text-accent-ink shadow-nb"
-        >
-          Enter
-          <span aria-hidden="true" className="animate-blink">
-            _
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => dismiss(true)}
-          className="mt-5 cursor-pointer border-b-2 border-transparent pb-0.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted transition-colors hover:border-hard hover:text-ink"
-        >
-          Skip intro
-        </button>
+          <button
+            type="button"
+            onClick={() => dismiss(true)}
+            className="mt-5 cursor-pointer border-b-2 border-transparent pb-0.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted transition-colors hover:border-hard hover:text-ink"
+          >
+            Skip intro
+          </button>
+        </div>
       </div>
+
+      <div aria-hidden="true" className="intro-wipe intro-wipe-1 absolute inset-0 border-y-2 border-hard bg-accent" />
+      <div aria-hidden="true" className="intro-wipe intro-wipe-2 absolute inset-0 border-y-2 border-hard bg-cyan" />
     </div>
   );
 }

@@ -107,19 +107,26 @@ Sizes: `md` and `lg` are ≥ 44px tall. `sm` (40px) only for dense desktop chips
 
 ## 6. Motion
 
+Motion lives in `src/motion.css` (plain CSS, unlayered); `index.css` keeps only the press and reveal primitives.
+
 | Pattern | Mechanism | Duration / easing |
 |---|---|---|
-| Scroll reveal | `Reveal` (IntersectionObserver + `.reveal`) | 320ms `cubic-bezier(.22,1,.36,1)` |
-| Hero entrance | `animate-reveal-up` + staggered proof bar | 450ms, 90ms stagger |
-| Hero accent | `.stamp-in` on the H1 highlight (the only decorative animation above the fold) | 420ms `cubic-bezier(.8,0,.2,1)` |
-| Press | `.nb-press`, `.nb-press-sm`, `.card-interactive` | 140ms hard ease |
+| Opening curtain | `IntroCurtain.jsx` + `.intro-*`, once per session on `/`, Esc / "Skip intro" | 1–2s, expo/power curves |
+| Entrance gating | `html.intro-open #main *` pauses every entrance until the hero is uncovered | n/a |
+| Headings | `SplitText`: letters rise out of a per-word mask | 850ms `cubic-bezier(.16,1,.3,1)`, 22ms/letter |
+| Scroll reveal | `Reveal` (IntersectionObserver + `.reveal`), 26px rise + `scale(.985)` | 900ms expo-out |
+| Hero stats | `CountUp` (CSS `@property`) + staggered `animate-reveal-up` | 90ms stagger |
+| Hero accent | `.stamp-in` on the "Engineer" box (shadow settles while letters rise inside) | 420ms `cubic-bezier(.8,0,.2,1)` |
+| Press | `.nb-press`, `.nb-press-sm`, `.card-interactive` | 220ms `cubic-bezier(.2,.8,.2,1)` |
 | Pipeline trace | `.pipeline-node` fills in order on card hover / focus | 160ms colour, 70ms per-node delay |
+| Page enter / nav pill / theme | `.page-enter`, active-route pill, View Transitions circular reveal | see `motion.css` |
 
 Rules:
 - Animate **transform / opacity / colour only**
-- Max one decorative animation per viewport; everything else signals state or new content
-- `prefers-reduced-motion: reduce` collapses durations globally, forces reveals visible, cancels the stamp (final shadow shown), removes press transforms, **and zeroes transition delays** (the global rule alone does not)
-- **No animation library.** GSAP was evaluated and rejected: everything above is CSS, which costs about 0.3 KB, while GSAP would add roughly 25 KB gzipped. JS-driven entrance tweens also flash against prerendered HTML: content is painted, hidden on hydrate, then re-animated. Reconsider only for scroll-linked timelines CSS cannot express.
+- Any new entrance animation must sit under `#main` so the curtain can hold it
+- `prefers-reduced-motion: reduce` collapses durations **and delays** globally, forces reveals visible, cancels the stamp (final shadow shown) and removes press transforms
+- **No animation library at runtime.** The curtain was ported from a GSAP timeline to CSS transitions, and everything else is CSS too. GSAP would add roughly 25 KB gzipped, and JS entrance tweens flash against prerendered HTML. Reconsider only for scroll-linked timelines CSS cannot express
+- Measuring tip: elements still waiting to reveal are at `scale(.985)`, so `getBoundingClientRect()` reads 44px targets as 43.3px. Check `offsetHeight`, or measure with reduced motion
 
 ## 7. Accessibility
 

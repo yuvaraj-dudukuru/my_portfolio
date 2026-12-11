@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../utils/cn.js';
 import Reveal from './Reveal.jsx';
+import SplitText from './SplitText.jsx';
 
 /**
  * The single heading pattern used by every home-page section: a bracketed mono
@@ -31,7 +32,7 @@ export default function SectionHeader({
           id={id}
           className="mt-4 text-display-md font-extrabold uppercase tracking-tight text-ink"
         >
-          {title}
+          <SplitText text={title} />
         </h2>
         {description ? <p className="prose-body mt-4">{description}</p> : null}
       </div>
