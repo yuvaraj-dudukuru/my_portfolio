@@ -1,9 +1,10 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/ui/Breadcrumbs.jsx';
 import Button from '../components/ui/Button.jsx';
 import MetaList from '../components/ui/MetaList.jsx';
-import Reveal from '../components/ui/Reveal.jsx';
+import Reveal, { prefersReducedMotion } from '../components/ui/Reveal.jsx';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
 import Tag from '../components/ui/Tag.jsx';
 import { getWork, work } from '../data/work.js';
@@ -28,6 +29,105 @@ function Section({ id, title, wide = false, children }) {
   );
 }
 
+// Silent clips that behave like GIFs: they play only while on screen, and never
+// on their own when the visitor prefers reduced motion (controls stay for that).
+function Clip({ src, width, height }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      width={width}
+      height={height}
+      muted
+      loop
+      playsInline
+      controls
+      preload="metadata"
+      className="w-full border-2 border-hard bg-bg-subtle"
+    />
+  );
+}
+
+function Caption({ children }) {
+  return <figcaption className="mt-2 font-mono text-[0.6875rem] text-faint">{children}</figcaption>;
+}
+
+// Blocks for `kind: 'study'` sections. A closed set, like the article blocks:
+// data never injects markup.
+function Block({ block }) {
+  switch (block.type) {
+    case 'video':
+      return (
+        <figure>
+          <Clip src={block.src} width={block.width} height={block.height} />
+          <Caption>{block.caption}</Caption>
+        </figure>
+      );
+    case 'images':
+      return (
+        <figure>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {block.items.map((img) => (
+              <img
+                key={img.src}
+                src={img.src}
+                alt={img.alt}
+                width={img.width}
+                height={img.height}
+                loading="lazy"
+                decoding="async"
+                className="w-full border-2 border-hard"
+              />
+            ))}
+          </div>
+          <Caption>{block.caption}</Caption>
+        </figure>
+      );
+    case 'quote':
+      return (
+        <blockquote className="max-w-prose border-l-4 border-accent bg-bg-subtle p-5">
+          <p className="text-lg font-bold leading-snug text-ink">“{block.text}”</p>
+          <footer className="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-faint">
+            {block.cite}
+          </footer>
+        </blockquote>
+      );
+    case 'list':
+      return (
+        <ul className="flex max-w-prose flex-col gap-4">
+          {block.items.map((li) => (
+            <li key={li.term} className="prose-body flex gap-3">
+              <span className="mt-2.5 h-px w-4 shrink-0 bg-hard" aria-hidden="true" />
+              <span>
+                <strong className="font-bold text-ink">{li.term}:</strong> {li.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
+    default:
+      return <p className="prose-body max-w-prose">{block.text}</p>;
+  }
+}
+
 export default function WorkDetail() {
   const { slug } = useParams();
   const item = getWork(slug);
@@ -39,15 +139,19 @@ export default function WorkDetail() {
   const next = work[(position + 1) % work.length];
   const repo = item.links.github;
   const live = item.links.live;
+  const original = item.links.original;
+  const isStudy = item.kind === 'study';
 
-  const jumpSections = [
-    { id: 'problem', label: 'Problem', show: Boolean(item.problem) },
-    { id: 'approach', label: 'Approach', show: item.approach.length > 0 },
-    { id: 'architecture', label: 'Architecture', show: item.architecture.length > 0 },
-    { id: 'decisions', label: 'Decisions', show: item.decisions.length > 0 },
-    { id: 'challenges', label: 'Challenges', show: item.challenges.length > 0 },
-    { id: 'results', label: 'Results', show: item.results.length > 0 },
-  ].filter((entry) => entry.show);
+  const jumpSections = item.sections
+    ? item.sections.map((section) => ({ id: section.id, label: section.title }))
+    : [
+        { id: 'problem', label: 'Problem', show: Boolean(item.problem) },
+        { id: 'approach', label: 'Approach', show: item.approach?.length > 0 },
+        { id: 'architecture', label: 'Architecture', show: item.architecture?.length > 0 },
+        { id: 'decisions', label: 'Decisions', show: item.decisions?.length > 0 },
+        { id: 'challenges', label: 'Challenges', show: item.challenges?.length > 0 },
+        { id: 'results', label: 'Results', show: item.results?.length > 0 },
+      ].filter((entry) => entry.show);
 
   return (
     <>
@@ -86,7 +190,19 @@ export default function WorkDetail() {
         <div className="mt-8 flex flex-wrap items-center gap-4">
           {live ? (
             <Button href={live} target="_blank" rel="noopener noreferrer" size="md">
-              Live demo
+              {isStudy ? 'Visit the site' : 'Live demo'}
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          ) : null}
+          {original ? (
+            <Button
+              href={original}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="secondary"
+              size="md"
+            >
+              Original case study
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           ) : null}
@@ -122,11 +238,30 @@ export default function WorkDetail() {
             </Reveal>
           ) : null}
 
-          <Section id="problem" title="Problem">
-            <p className="prose-body">{item.problem}</p>
-          </Section>
+          {item.credit ? (
+            <Reveal className="border-2 border-dashed border-hard bg-bg-subtle p-5">
+              <StatusBadge tone="accent">Study, not my build</StatusBadge>
+              <p className="prose-body mt-3 text-[0.9375rem]">{item.credit}</p>
+            </Reveal>
+          ) : null}
 
-          {item.approach.length ? (
+          {item.sections?.map((section) => (
+            <Section key={section.id} id={section.id} title={section.title} wide>
+              <div className="flex flex-col gap-6">
+                {section.blocks.map((block, i) => (
+                  <Block key={`${block.type}-${i}`} block={block} />
+                ))}
+              </div>
+            </Section>
+          ))}
+
+          {item.problem ? (
+            <Section id="problem" title="Problem">
+              <p className="prose-body">{item.problem}</p>
+            </Section>
+          ) : null}
+
+          {item.approach?.length ? (
             <Section id="approach" title="Approach">
               <ul className="flex flex-col gap-4">
                 {item.approach.map((point) => (
@@ -139,7 +274,7 @@ export default function WorkDetail() {
             </Section>
           ) : null}
 
-          {item.architecture.length ? (
+          {item.architecture?.length ? (
             <Section id="architecture" title="Architecture" wide>
               <div className="blueprint-surface border-2 border-hard p-4 sm:p-5">
                 <p className="mb-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-faint">
@@ -172,7 +307,7 @@ export default function WorkDetail() {
             </Section>
           ) : null}
 
-          {item.decisions.length ? (
+          {item.decisions?.length ? (
             <Section id="decisions" title="Decisions that mattered">
               <div className="flex flex-col gap-6">
                 {item.decisions.map((decision, i) => (
@@ -190,7 +325,7 @@ export default function WorkDetail() {
             </Section>
           ) : null}
 
-          {item.challenges.length ? (
+          {item.challenges?.length ? (
             <Section id="challenges" title="Challenges">
               <ul className="flex flex-col gap-4">
                 {item.challenges.map((challenge) => (
@@ -203,7 +338,7 @@ export default function WorkDetail() {
             </Section>
           ) : null}
 
-          {item.results.length ? (
+          {item.results?.length ? (
             <Section id="results" title="Where it stands">
               <ul className="flex flex-col gap-4">
                 {item.results.map((result) => (

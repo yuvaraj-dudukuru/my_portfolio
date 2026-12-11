@@ -68,6 +68,19 @@ export function websiteSchema() {
 }
 
 export function projectSchema(item, path) {
+  // A study is my write-up of someone else's site, so it must not claim
+  // authorship of the software.
+  if (item.kind === 'study') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: `${item.title} case study`,
+      description: item.oneLiner,
+      url: absoluteUrl(path),
+      author: { '@id': PERSON_ID },
+      about: { '@type': 'WebSite', name: item.title, url: item.links.live },
+    };
+  }
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
