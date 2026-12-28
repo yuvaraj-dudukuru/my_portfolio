@@ -36,18 +36,50 @@ export const profile = {
     { role: 'Co-Founder', org: 'Lumora Space', period: 'Current', current: true },
     { role: 'Founder', org: 'Progressis 2', period: 'Current', current: true },
     { role: 'COO', org: 'Fraylon Technologies', period: 'Past', current: false },
+    // From the resume, which gives lengths rather than dates.
+    { role: 'Technical Trainer', org: 'BKIT', period: '1 year' },
+    { role: 'AI Trainer', org: 'GenAI SkillGen', period: '1 year' },
+    { role: 'UI Designer', org: 'Sivi Quantum Labs', period: '1 month' },
   ],
 
+  // Same list as the resume. Each href is the issuer's own verification page.
   credentials: [
-    { label: 'CS50: Introduction to Computer Science', issuer: 'Harvard University' },
-    { label: 'Inbound Marketing', issuer: 'HubSpot Academy' },
-    { label: 'Python & Data Science', issuer: 'Certified' },
+    {
+      label: 'Agentic AI Certified Foundations Associate',
+      issuer: 'Oracle',
+      year: '2026',
+      href: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=FFC1D4BE58918D441D80BC89EF243EC7C3E53EDD16F45BE78742A0B03B7D51D9',
+    },
+    {
+      label: "CS50's Introduction to Artificial Intelligence with Python",
+      issuer: 'Harvard University',
+      year: '2026',
+      href: 'https://certificates.cs50.io/aeaf1555-9634-4f3c-9598-804c5449d205.pdf?size=letter',
+    },
+    {
+      label: "CS50's Introduction to Programming with Python",
+      issuer: 'Harvard University',
+      year: '2025',
+      href: 'https://certificates.cs50.io/999e6c89-533c-4b23-8819-6f5ba79c6b1b.pdf?size=letter',
+    },
+    {
+      label: 'Software Engineer Intern Role Certification',
+      issuer: 'HackerRank',
+      year: '2026',
+      href: 'https://www.hackerrank.com/certificates/iframe/058e9be4820c',
+    },
+    {
+      label: 'Claude 101',
+      issuer: 'Anthropic Claude Academy',
+      year: '2026',
+      href: 'https://academy.claude.com/verify/37fe2c87b31a43772940ca0b4207980b',
+    },
   ],
 
   // Figures the owner can stand behind. Deliberately approximate, never precise
   // numbers that imply tracking that does not exist.
   signals: [
-    { value: '100+', label: 'Students taught', note: 'Across 1:1 and cohort sessions' },
+    { value: '200+', label: 'Students taught', note: 'Across colleges and skilling batches' },
     { value: '5+', label: 'Systems shipped', note: 'Deployed and in use or demoable' },
     { value: '3', label: 'Disciplines', note: 'AI/DS, product engineering, teaching' },
   ],

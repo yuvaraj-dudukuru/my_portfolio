@@ -94,8 +94,17 @@ export default function About() {
                   key={credential.label}
                   className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
                 >
-                  <span className="text-sm text-ink">{credential.label}</span>
-                  <span className="font-mono text-[0.6875rem] text-faint">{credential.issuer}</span>
+                  <a
+                    href={credential.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline text-sm text-ink"
+                  >
+                    {credential.label}
+                  </a>
+                  <span className="font-mono text-[0.6875rem] text-faint">
+                    {credential.issuer} · {credential.year}
+                  </span>
                 </li>
               ))}
             </ul>
