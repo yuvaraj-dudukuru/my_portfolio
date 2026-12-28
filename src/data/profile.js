@@ -34,7 +34,6 @@ export const profile = {
 
   roles: [
     { role: 'Co-Founder', org: 'Lumora Space', period: 'Current', current: true },
-    { role: 'Founder', org: 'Progressis 2', period: 'Current', current: true },
     { role: 'COO', org: 'Fraylon Technologies', period: 'Past', current: false },
     // From the resume, which gives lengths rather than dates.
     { role: 'Technical Trainer', org: 'BKIT', period: '1 year' },
@@ -43,6 +42,7 @@ export const profile = {
   ],
 
   // Same list as the resume. Each href is the issuer's own verification page.
+  // The Harvard entries have no `issuer` because their label already names it.
   credentials: [
     {
       label: 'Agentic AI Certified Foundations Associate',
@@ -51,14 +51,12 @@ export const profile = {
       href: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=FFC1D4BE58918D441D80BC89EF243EC7C3E53EDD16F45BE78742A0B03B7D51D9',
     },
     {
-      label: "CS50's Introduction to Artificial Intelligence with Python",
-      issuer: 'Harvard University',
+      label: "Harvard University's Introduction to Artificial Intelligence with Python",
       year: '2026',
       href: 'https://certificates.cs50.io/aeaf1555-9634-4f3c-9598-804c5449d205.pdf?size=letter',
     },
     {
-      label: "CS50's Introduction to Programming with Python",
-      issuer: 'Harvard University',
+      label: "Harvard University's Introduction to Programming with Python",
       year: '2025',
       href: 'https://certificates.cs50.io/999e6c89-533c-4b23-8819-6f5ba79c6b1b.pdf?size=letter',
     },
