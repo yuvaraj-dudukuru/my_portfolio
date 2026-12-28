@@ -103,7 +103,7 @@ export default function About() {
                     {credential.label}
                   </a>
                   <span className="font-mono text-[0.6875rem] text-faint">
-                    {credential.issuer} · {credential.year}
+                    {[credential.issuer, credential.year].filter(Boolean).join(' · ')}
                   </span>
                 </li>
               ))}

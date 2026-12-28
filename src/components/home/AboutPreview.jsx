@@ -48,7 +48,7 @@ export default function AboutPreview({ index = '06' }) {
                 {profile.credentials.map((cred) => (
                   <li key={cred.label} className="text-xs leading-snug text-ink">
                     <span className="font-semibold">{cred.label}</span>
-                    <span className="text-faint"> · {cred.issuer}</span>
+                    {cred.issuer ? <span className="text-faint"> · {cred.issuer}</span> : null}
                   </li>
                 ))}
               </ul>
